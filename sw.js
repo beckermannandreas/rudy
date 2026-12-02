@@ -1,5 +1,5 @@
 // Service Worker: App startet auch ohne Netz; Daten puffert Firebase selbst.
-const C = 'rudy-2.0';
+const C = 'rudy-2.1';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)));

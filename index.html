@@ -53,6 +53,7 @@ background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 14px;trans
 .toast .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .toast button{font:700 14px Nunito,sans-serif;border:0;border-radius:99px;padding:8px 12px;min-height:40px;background:var(--bg);color:var(--ink);cursor:pointer}
 .toast button.u{background:var(--futter);color:#fff}
+.toast .row2{align-items:center}.toast .row2 span{font-weight:700;font-size:14px;margin-right:2px}
 .day{font-weight:700;font-size:14px;color:var(--soft);margin:14px 0 6px}
 .list{background:var(--card);border-radius:16px;overflow:hidden}
 .ev{display:flex;align-items:center;gap:10px;padding:10px 14px;border:0;border-top:1px solid var(--line);width:100%;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:52px}
@@ -229,7 +230,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
   <button class="cancel" type="button" data-close>Schließen</button>
 </div></div>
 
-<div class="toast" id="toast" role="status"><div id="toastTxt"></div><div class="row" id="toastRow"></div></div>
+<div class="toast" id="toast" role="status"><div id="toastTxt"></div><div class="row" id="toastRow"></div><div class="row row2" id="toastRow2" hidden></div></div>
 
 <div class="dlg" id="dWho"><div>
   <h3>Wer bist du?</h3>
@@ -249,6 +250,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
   <h3 id="eTitle">Nachtragen</h3>
   <span class="lbl">Was</span><div class="seg" id="eWhat"></div>
   <span class="lbl">Wann</span><input type="datetime-local" id="eAt" style="width:100%;margin-bottom:14px">
+  <div id="eLenWrap"><span class="lbl">Länge der Runde</span><div class="seg" id="eLen"></div></div>
   <span class="lbl">Wer</span><div class="seg" id="eWho"></div>
   <div class="msg" id="eMsg"></div>
   <div class="acts"><button class="ok" id="eSave" type="button">Speichern</button><button type="button" class="cancel" style="width:auto;margin:0;padding:0 18px" data-close>Abbrechen</button><button class="del" id="eDel" type="button">Löschen</button></div>
@@ -264,6 +266,8 @@ const OUT=[{k:'pipi',n:'Pipi',p:1,c:0},{k:'beides',n:'Pipi + Kaka',p:1,c:1}];
 const WHAT=[...OUT.map(o=>({k:o.k,n:o.n})),{k:'futter',n:'Futter'}];
 const CARDS=[{k:'pipi',n:'Pipi',c:'var(--pipi)',w:4,r:6},{k:'kaka',n:'Kaka',c:'var(--kaka)',w:14,r:24},{k:'futter',n:'Futter',c:'var(--futter)',w:7,r:10}];
 const NAMES=['Andreas','Helen','Grace','Rian'];
+const LENS=[{k:'kurz',n:'kurz',h:'unter 10 Min'},{k:'mittel',n:'mittel',h:'10–30 Min'},{k:'lang',n:'lang',h:'über 30 Min'}];
+const lenOk=v=>LENS.some(l=>l.k===v)?v:null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let me=null,events=[],limits={},db=null,col=null,ncol=null,loaded=false,unsubs=[];
@@ -275,7 +279,7 @@ for(const c of CARDS)limits[c.k]={w:c.w,r:c.r};
 /* normalise one stored doc; old entries of type pipi/kaka count as Gassi */
 function norm(id,x){const at=Number(x.at)||0,t=String(x.type||'');
  if(t==='futter')return{id,at,who:String(x.who||''),kind:'futter',pipi:false,kaka:false};
- if(t==='gassi'||t==='pipi'||t==='kaka')return{id,at,who:String(x.who||''),kind:'gassi',pipi:t==='pipi'||!!x.pipi,kaka:t==='kaka'||!!x.kaka};
+ if(t==='gassi'||t==='pipi'||t==='kaka')return{id,at,who:String(x.who||''),kind:'gassi',pipi:t==='pipi'||!!x.pipi,kaka:t==='kaka'||!!x.kaka,len:lenOk(x.len)};
  return null}
 const whatOf=e=>e.kind==='futter'?'futter':e.kaka?'beides':'pipi';
 const label=e=>e.kind==='futter'?'Futter':e.kaka?(e.pipi?'Pipi + Kaka':'Kaka'):e.pipi?'Pipi':'Gassi ohne Geschäft';
@@ -319,7 +323,7 @@ function renderHist(){
  const groups=[];let cur=null;
  for(const e of list){const k=dayKey(e.at);if(!cur||cur.k!==k){cur={k,l:dayLabel(e.at),items:[]};groups.push(cur)}cur.items.push(e)}
  $('hist').innerHTML=groups.map(g=>`<div class="day">${esc(g.l)}</div><div class="list">${g.items.map(e=>
-  `<button class="ev" type="button" data-id="${esc(e.id)}"><span class="t">${esc(hhmm(e.at))}</span><span class="bs">${dots(e)}</span><span class="n">${esc(label(e))}</span><span class="w">${esc(e.who)}</span><span class="ch" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}
+  `<button class="ev" type="button" data-id="${esc(e.id)}"><span class="t">${esc(hhmm(e.at))}</span><span class="bs">${dots(e)}</span><span class="n">${esc(label(e))}${e.len?`<span class="h"> · ${esc(e.len)}</span>`:''}</span><span class="w">${esc(e.who)}</span><span class="ch" aria-hidden="true">›</span></button>`).join('')}</div>`).join('')}
 
 /* tabs + statistics */
 let tab='log',per='w';
@@ -337,8 +341,8 @@ function renderStats(){
  let from=0;if(per==='w'){const x=new Date(d0);x.setDate(x.getDate()-((x.getDay()+6)%7));from=x.getTime()}else if(per==='m'){from=new Date(d0.getFullYear(),d0.getMonth(),1).getTime()}
  const G=events.filter(e=>e.kind==='gassi'&&e.at>=from&&e.at<=now);
  const pn=PERS.find(p=>p.k===per).n;
- const st={};for(const n of NAMES)st[n]={n:0,k:0,early:0,late:0};
- for(const e of G){const w=e.who||'?';st[w]=st[w]||{n:0,k:0,early:0,late:0};st[w].n++;if(e.kaka)st[w].k++;const h=new Date(e.at).getHours();if(h<8)st[w].early++;if(h>=21)st[w].late++}
+ const st={};for(const n of NAMES)st[n]={n:0,k:0,early:0,late:0,lang:0};
+ for(const e of G){const w=e.who||'?';st[w]=st[w]||{n:0,k:0,early:0,late:0,lang:0};st[w].n++;if(e.kaka)st[w].k++;if(e.len==='lang')st[w].lang++;const h=new Date(e.at).getHours();if(h<8)st[w].early++;if(h>=21)st[w].late++}
  const R=Object.entries(st).sort((a,b)=>b[1].n-a[1].n||b[1].k-a[1].k||a[0].localeCompare(b[0]));
  let rank=0,prev=-1;R.forEach((r,i)=>{if(r[1].n!==prev){rank=i+1;prev=r[1].n}r.push(rank)});
  const top=Math.max(1,R[0][1].n);
@@ -351,7 +355,7 @@ function renderStats(){
  $('sWho').innerHTML=R.map(r=>`<div class="wr"><b><span class="rk">${r[2]}.</span> ${esc(r[0])}</b><div class="bar" style="width:${Math.max(3,r[1].n/top*100)}%"><i style="--c:var(--pipi);width:${r[1].n?(r[1].n-r[1].k)/r[1].n*100:0}%"></i><i style="--c:var(--kaka);width:${r[1].n?r[1].k/r[1].n*100:0}%"></i></div><span class="c">${r[1].n}</span><span class="d">${G.length?Math.round(r[1].n/G.length*100):0}% der Runden · davon mit Kaka ${r[1].k}</span></div>`).join('');
  const best=(f,t,desc)=>{const m=Math.max(0,...R.map(r=>r[1][f]));if(!m)return'';const w=R.filter(r=>r[1][f]===m).map(r=>esc(r[0])).join(', ');
   return`<div class="aw"><b>${t}</b><span>${w}</span><small>${desc} (${m}×)</small></div>`};
- $('sAw').innerHTML=(best('early','Frühaufsteher','meiste Runden vor 8 Uhr')+best('late','Spätschicht','meiste Runden ab 21 Uhr')+best('k','Kaka-Profi','meiste Runden mit Kaka'))||'<p class="h">Noch keine Abzeichen in diesem Zeitraum.</p>';
+ $('sAw').innerHTML=(best('early','Frühaufsteher','meiste Runden vor 8 Uhr')+best('late','Spätschicht','meiste Runden ab 21 Uhr')+best('k','Kaka-Profi','meiste Runden mit Kaka')+best('lang','Langstrecke','meiste lange Runden'))||'<p class="h">Noch keine Abzeichen in diesem Zeitraum.</p>';
  if(!G.length){$('sKpi').innerHTML='';$('sDays').innerHTML='';$('sHrs').innerHTML='';$('sHrsNote').textContent='';$('sFoot').textContent='';return}
  const first=Math.min(...G.map(e=>e.at)),days=Math.max(1,(now-Math.max(from,first))/864e5);
  const K=G.filter(e=>e.kaka),ps=G.map(e=>e.at).sort((a,b)=>a-b),gaps=ps.slice(1).map((t,i)=>(t-ps[i])/36e5);
@@ -367,21 +371,23 @@ function renderStats(){
  $('sHrs').innerHTML=H.map((h,i)=>`<div class="col" title="${i}–${i+1} Uhr: Pipi ${h.p}, Pipi + Kaka ${h.k}"><i style="--c:var(--pipi);height:${h.p/hm*100}%"></i><i style="--c:var(--kaka);height:${h.k/hm*100}%"></i></div>`).join('');
  const peak=H.map((h,i)=>[h.p+h.k,i]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>0).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);
  $('sHrsNote').textContent=peak.length?'Häufigste Gassi-Zeiten: '+peak.map(h=>h+'–'+(h+1)+' Uhr').join(', '):'';
- $('sFoot').textContent='Gezählt werden nur Gassi-Runden (Pipi bzw. Pipi + Kaka), kein Futter. '+G.length+' Runden seit '+new Date(Math.max(from,first)).toLocaleDateString('de-DE')+'. Abstände inkl. Nacht.';
+ $('sFoot').textContent='Gezählt werden nur Gassi-Runden (Pipi bzw. Pipi + Kaka), kein Futter. '+G.length+' Runden seit '+new Date(Math.max(from,first)).toLocaleDateString('de-DE')+'. Abstände inkl. Nacht. Länge angegeben bei '+G.filter(e=>e.len).length+' von '+G.length+' Runden (kurz '+G.filter(e=>e.len==='kurz').length+', mittel '+G.filter(e=>e.len==='mittel').length+', lang '+G.filter(e=>e.len==='lang').length+').';
 }
 $('sPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.v;renderStats()};
 function render(){if(!db)return;if(tab==='stat')renderStats();else{renderStatus();renderHist()}}
 
 /* toast */
 let toastTimer=null;
-function toast(txt,actions,ms){$('toastTxt').textContent=txt;$('toastRow').innerHTML='';
+function toast(txt,actions,ms,row2){$('toastTxt').textContent=txt;$('toastRow').innerHTML='';$('toastRow2').innerHTML='';$('toastRow2').hidden=!row2;
  for(const a of actions||[]){const b=document.createElement('button');b.type='button';b.textContent=a.l;if(a.u)b.className='u';b.onclick=a.f;$('toastRow').appendChild(b)}
+ if(row2){const l=document.createElement('span');l.textContent=row2.t;$('toastRow2').appendChild(l);
+  for(const a of row2.a){const b=document.createElement('button');b.type='button';b.textContent=a.l;b.onclick=a.f;$('toastRow2').appendChild(b)}}
  $('toast').classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('on'),ms||4000)}
 function fail(e){const c=e&&e.code;
  if(c==='permission-denied')toast('Keine Berechtigung – bitte neu anmelden.');
  else if(c==='resource-exhausted')toast('Tageskontingent erreicht – bitte später noch einmal.');
  else toast('Speichern fehlgeschlagen. Bitte noch einmal versuchen.')}
-const bodyFor=(what,at,who)=>what==='futter'?{type:'futter',at,who}:{type:'gassi',pipi:!!OUT.find(o=>o.k===what).p,kaka:!!OUT.find(o=>o.k===what).c,at,who};
+const bodyFor=(what,at,who,len)=>{if(what==='futter')return{type:'futter',at,who};const o=OUT.find(o=>o.k===what),b={type:'gassi',pipi:!!o.p,kaka:!!o.c,at,who};if(lenOk(len))b.len=len;return b};
 const ready=()=>{if(!col){toast('Noch nicht verbunden.');return false}return true};
 /* Firestore speichert offline sofort lokal und schickt nach; daher nicht auf den Server warten */
 const w=p=>{p.catch(fail)};
@@ -392,18 +398,24 @@ function quick(what){
  w(ref.set(bodyFor(what,at,me)));
  if(navigator.vibrate)try{navigator.vibrate(30)}catch(e){}
  const undo=()=>{w(ref.delete());toast('Eintrag entfernt.')};
- const shift=min=>()=>{const t=at-min*60000;w(ref.update({at:t}));toast(name+' auf '+hhmm(t)+' gesetzt.',[{l:'Rückgängig',u:1,f:undo}],6000)};
- toast(name+' gespeichert · '+hhmm(at)+' · '+me,[{l:'Rückgängig',u:1,f:undo},{l:'vor 15 Min',f:shift(15)},{l:'vor 30 Min',f:shift(30)},{l:'vor 1 Std',f:shift(60)}],10000)}
+ const gassi=what!=='futter';
+ const setLen=len=>()=>{w(ref.update({len}));toast(name+' · Runde '+len+' gespeichert.',[{l:'Rückgängig',u:1,f:undo}],5000)};
+ const lenRow=gassi?{t:'Runde:',a:LENS.map(l=>({l:l.n,f:setLen(l.k)}))}:null;
+ const shift=min=>()=>{const t=at-min*60000;w(ref.update({at:t}));toast(name+' auf '+hhmm(t)+' gesetzt.',[{l:'Rückgängig',u:1,f:undo}],8000,lenRow)};
+ toast(name+' gespeichert · '+hhmm(at)+' · '+me,[{l:'Rückgängig',u:1,f:undo},{l:'vor 15 Min',f:shift(15)},{l:'vor 30 Min',f:shift(30)},{l:'vor 1 Std',f:shift(60)}],gassi?12000:10000,lenRow)}
 document.querySelectorAll('.big').forEach(b=>b.onclick=()=>{if(!ready())return;const q=b.dataset.q;withMe(q==='futter'?'Wer hat gefüttert?':'Wer war mit Rudy draußen?',()=>quick(q))});
 
 /* add / edit dialog */
-let edit=null,eWhat='pipi',eWho=null;
+let edit=null,eWhat='pipi',eWho=null,eLen='';
+const LENSEL=[...LENS.map(l=>({k:l.k,n:l.n})),{k:'',n:'keine Angabe'}];
+function segLen(){seg('eLen',LENSEL,eLen);$('eLenWrap').hidden=eWhat==='futter'}
 function seg(id,items,val){$(id).innerHTML=items.map(i=>`<button type="button" data-v="${esc(i.k)}" aria-pressed="${i.k===val}">${esc(i.n)}</button>`).join('')}
-function openEdit(e){edit=e||null;eWhat=e?whatOf(e):'pipi';eWho=e?(e.who||me):me;
+function openEdit(e){edit=e||null;eWhat=e?whatOf(e):'pipi';eWho=e?(e.who||me):me;eLen=e&&e.len||'';
  $('eTitle').textContent=e?'Eintrag bearbeiten':'Nachtragen';$('eAt').value=toLocal(e?e.at:Date.now());
- seg('eWhat',WHAT,eWhat);seg('eWho',NAMES.map(n=>({k:n,n})),eWho);$('eMsg').textContent='';
+ seg('eWhat',WHAT,eWhat);segLen();seg('eWho',NAMES.map(n=>({k:n,n})),eWho);$('eMsg').textContent='';
  const d=$('eDel');d.style.display=e?'':'none';d.classList.remove('sure');d.textContent='Löschen';open('dEdit')}
-$('eWhat').onclick=e=>{const b=e.target.closest('button');if(!b)return;eWhat=b.dataset.v;seg('eWhat',WHAT,eWhat)};
+$('eWhat').onclick=e=>{const b=e.target.closest('button');if(!b)return;eWhat=b.dataset.v;seg('eWhat',WHAT,eWhat);segLen()};
+$('eLen').onclick=e=>{const b=e.target.closest('button');if(!b)return;eLen=b.dataset.v;segLen()};
 $('eWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;eWho=b.dataset.v;seg('eWho',NAMES.map(n=>({k:n,n})),eWho)};
 $('addBtn').onclick=()=>{if(ready())openEdit(null)};
 $('hist').onclick=e=>{const b=e.target.closest('.ev');if(!b||!col)return;const ev=events.find(x=>x.id===b.dataset.id);if(ev)openEdit(ev)};
@@ -411,11 +423,11 @@ $('eSave').onclick=()=>{const at=new Date($('eAt').value).getTime();
  if(!at){$('eMsg').textContent='Bitte Datum und Uhrzeit angeben.';return}
  if(at>Date.now()+5*60000){$('eMsg').textContent='Der Zeitpunkt liegt in der Zukunft.';return}
  if(!eWho){$('eMsg').textContent='Bitte auswählen, wer es war.';return}
- w((edit?col.doc(edit.id):col.doc()).set(bodyFor(eWhat,at,eWho)));
+ w((edit?col.doc(edit.id):col.doc()).set(bodyFor(eWhat,at,eWho,eLen)));
  close('dEdit');toast(edit?'Eintrag geändert.':'Nachgetragen: '+hhmm(at))};
 $('eDel').onclick=()=>{const d=$('eDel');if(!edit)return;
  if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='Wirklich löschen?';return}
- const old=edit,body=old.kind==='futter'?{type:'futter',at:old.at,who:old.who}:{type:'gassi',pipi:old.pipi,kaka:old.kaka,at:old.at,who:old.who};
+ const old=edit,body=old.kind==='futter'?{type:'futter',at:old.at,who:old.who}:bodyFor(old.kaka?'beides':'pipi',old.at,old.who,old.len);
  w(col.doc(old.id).delete());
  close('dEdit');toast('Eintrag gelöscht.',[{l:'Rückgängig',u:1,f:()=>{w(col.doc(old.id).set(body));toast('Wiederhergestellt.')}}],8000)};
 
@@ -439,6 +451,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.1',d:'02.12.2026',c:['Länge der Gassi-Runde: kurz (unter 10 Min), mittel (10–30 Min), lang (über 30 Min) – freiwillig, direkt nach dem Tipp in der Leiste unten','Länge beim Nachtragen und Ändern einstellbar','Länge im Verlauf sichtbar','Neues Abzeichen „Langstrecke“; Rangliste zählt weiter die Runden']},
  {v:'2.0',d:'02.12.2026',c:['Eigene App mit eigener Adresse, unabhängig von Claude','Name bleibt auf jedem Gerät dauerhaft gespeichert','Einmalige Anmeldung mit dem Familien-Login','Funktioniert auch ohne Netz; Einträge werden nachgereicht','Daten sichern und einspielen (inkl. Übernahme aus der Claude-Version)']},
  {v:'1.9',d:'02.12.2026',c:['Name wird erst beim ersten Eintrag abgefragt – der Eintrag wird danach sofort gespeichert','Name gilt bis zum Neustart der App; Wechsel oben rechts','Namensleiste und Hinweis zum Home-Bildschirm entfernt (funktionierte in Claude nicht)']},
  {v:'1.8',d:'02.12.2026',c:['Kein Pop-up „Wer bist du?“ mehr beim Start, stattdessen eine Namensleiste oben','Link-Endung (#name) wird auch erkannt, wenn sie verzögert ankommt','Technik-Info in „Änderungen“ zur Fehlersuche']},
