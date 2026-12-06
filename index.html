@@ -116,6 +116,19 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
 .cols .col .x{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--soft);white-space:nowrap}
 #sDays{margin-bottom:22px}
 .hrs{height:110px;gap:2px}
+.band{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:0 8px}
+.band .bl{font-size:12px;color:var(--soft);white-space:nowrap}
+.band .bt{position:relative;height:26px;background:linear-gradient(90deg,transparent calc(25% - .5px),var(--line,rgba(127,127,127,.25)) calc(25% - .5px),var(--line,rgba(127,127,127,.25)) calc(25% + .5px),transparent calc(25% + .5px),transparent calc(50% - .5px),var(--line,rgba(127,127,127,.25)) calc(50% - .5px),var(--line,rgba(127,127,127,.25)) calc(50% + .5px),transparent calc(50% + .5px),transparent calc(75% - .5px),var(--line,rgba(127,127,127,.25)) calc(75% - .5px),var(--line,rgba(127,127,127,.25)) calc(75% + .5px),transparent calc(75% + .5px))}
+.band .bt::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(127,127,127,.3)}
+.band .gp{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:var(--gassi);opacity:.35;border-radius:2px}
+.band .gp.red{background:var(--bad);opacity:1}
+.band .dt{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2.5px solid var(--kaka);background:var(--card);box-sizing:border-box}
+.band .dt.k{background:var(--kaka)}
+.band .ax{grid-column:2;position:relative;height:16px;font-size:11px;color:var(--soft);margin-top:4px}
+.band .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}.band .ax span:first-child{transform:none}.band .ax span:last-child{transform:translateX(-100%)}
+.leg i.ho{background:none;border:2px solid var(--kaka);border-radius:50%;box-sizing:border-box}
+.leg i.fi{background:var(--kaka);border-radius:50%}
+.leg i.rd{background:var(--bad);height:3px;border-radius:2px;vertical-align:middle}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
@@ -168,7 +181,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
   </div>
 
   <div id="vApp" hidden>
-  <nav class="tabs" id="tabs"><button type="button" data-tab="log" aria-pressed="true">Logbuch</button><button type="button" data-tab="stat" aria-pressed="false">Meisterschaft</button></nav>
+  <nav class="tabs" id="tabs"><button type="button" data-tab="log" aria-pressed="true">Logbuch</button><button type="button" data-tab="stat" aria-pressed="false">Team Rudy</button></nav>
   <div class="newbar" id="newBar" hidden><span id="newTxt"></span><button type="button" id="newShow">Ansehen</button><button type="button" class="x" id="newX" aria-label="Hinweis schließen">×</button></div>
   <div class="note" id="note">Verbinde …</div>
 
@@ -176,11 +189,12 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
     <div class="seg" id="sPer"></div>
     <div class="champ" id="sLead"></div>
     <div class="podium" id="sPod"></div>
-    <h3 class="sh">Tabelle</h3><div class="panel" id="sWho"></div>
+    <h3 class="sh">Wer war unterwegs</h3><div class="panel" id="sWho"></div>
     <h3 class="sh">Abzeichen</h3><div class="awards" id="sAw"></div>
     <h3 class="sh">Rudys Zahlen</h3><div class="kpis" id="sKpi"></div>
     <h3 class="sh">Gassi-Runden pro Tag</h3><div class="panel"><div class="cols" id="sDays"></div><div class="leg"><span><i style="--c:var(--pipi)"></i>Pipi</span><span><i style="--c:var(--kaka)"></i>Pipi + Kaka</span></div></div>
-    <h3 class="sh">Tageszeit</h3><div class="panel"><div class="cols hrs" id="sHrs"></div><div class="axis"><span>0</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div><p class="h" id="sHrsNote"></p></div>
+    <h3 class="sh">Tagesband</h3><div class="panel"><div class="band" id="sBand"></div><div class="leg" id="sBandLeg"></div><p class="h" id="sBandNote"></p></div>
+    <div class="kpis" id="sBandKpi" style="margin-top:8px"></div>
     <p class="h" id="sFoot"></p>
   </div>
 
@@ -346,17 +360,16 @@ function renderStats(){
  const R=Object.entries(st).sort((a,b)=>b[1].n-a[1].n||b[1].k-a[1].k||a[0].localeCompare(b[0]));
  let rank=0,prev=-1;R.forEach((r,i)=>{if(r[1].n!==prev){rank=i+1;prev=r[1].n}r.push(rank)});
  const top=Math.max(1,R[0][1].n);
+ const K0=G.filter(e=>e.kaka).length,act=R.filter(r=>r[1].n>0).map(r=>r[0]);
  if(!G.length){$('sLead').textContent=loaded?pn+': noch keine Gassi-Runde eingetragen.':'Lade …'}
- else{const l=R.filter(r=>r[2]===1);
-  $('sLead').textContent=l.length>1?pn+': Gleichstand an der Spitze – '+l.map(r=>r[0]).join(' und ')+' mit je '+l[0][1].n+' Runden.':
-   pn+': '+l[0][0]+' führt mit '+l[0][1].n+' Runden'+(R[1]&&R[1][1].n?', '+(l[0][1].n-R[1][1].n)+' vor '+R[1][0]+'.':'.')}
- const pod=[R[1],R[0],R[2]].filter(Boolean);
- $('sPod').innerHTML=G.length?pod.map(r=>{const rk=r[2];return`<div class="pd r${Math.min(rk,3)}"><b>${esc(r[0])}</b><span>${r[1].n} Runden</span><div class="blk" style="--m:${MEDAL[Math.min(rk,3)-1]}">${rk}</div></div>`}).join(''):'';
- $('sWho').innerHTML=R.map(r=>`<div class="wr"><b><span class="rk">${r[2]}.</span> ${esc(r[0])}</b><div class="bar" style="width:${Math.max(3,r[1].n/top*100)}%"><i style="--c:var(--pipi);width:${r[1].n?(r[1].n-r[1].k)/r[1].n*100:0}%"></i><i style="--c:var(--kaka);width:${r[1].n?r[1].k/r[1].n*100:0}%"></i></div><span class="c">${r[1].n}</span><span class="d">${G.length?Math.round(r[1].n/G.length*100):0}% der Runden · davon mit Kaka ${r[1].k}</span></div>`).join('');
+ else $('sLead').textContent=pn+': zusammen '+G.length+(G.length==1?' Runde':' Runden')+' mit Rudy'+(K0?', davon '+K0+' mit Kaka':'')+'. Danke an '+(act.length>1?act.slice(0,-1).join(', ')+' und '+act[act.length-1]:act[0])+'!';
+ $('sPod').innerHTML='';
+ const RW=NAMES.map(n=>R.find(r=>r[0]===n)).concat(R.filter(r=>!NAMES.includes(r[0])));
+ $('sWho').innerHTML=RW.map(r=>`<div class="wr"><b>${esc(r[0])}</b><div class="bar" style="width:${Math.max(3,r[1].n/top*100)}%"><i style="--c:var(--pipi);width:${r[1].n?(r[1].n-r[1].k)/r[1].n*100:0}%"></i><i style="--c:var(--kaka);width:${r[1].n?r[1].k/r[1].n*100:0}%"></i></div><span class="c">${r[1].n}</span><span class="d">${r[1].n==1?'1 Runde':r[1].n+' Runden'} · davon mit Kaka ${r[1].k}</span></div>`).join('');
  const best=(f,t,desc)=>{const m=Math.max(0,...R.map(r=>r[1][f]));if(!m)return'';const w=R.filter(r=>r[1][f]===m).map(r=>esc(r[0])).join(', ');
   return`<div class="aw"><b>${t}</b><span>${w}</span><small>${desc} (${m}×)</small></div>`};
  $('sAw').innerHTML=(best('early','Frühaufsteher','meiste Runden vor 8 Uhr')+best('late','Spätschicht','meiste Runden ab 21 Uhr')+best('k','Kaka-Profi','meiste Runden mit Kaka')+best('lang','Langstrecke','meiste lange Runden'))||'<p class="h">Noch keine Abzeichen in diesem Zeitraum.</p>';
- if(!G.length){$('sKpi').innerHTML='';$('sDays').innerHTML='';$('sHrs').innerHTML='';$('sHrsNote').textContent='';$('sFoot').textContent='';return}
+ if(!G.length){$('sKpi').innerHTML='';$('sDays').innerHTML='';$('sBand').innerHTML='';$('sBandLeg').innerHTML='';$('sBandKpi').innerHTML='';$('sBandNote').textContent='';$('sFoot').textContent='';return}
  const first=Math.min(...G.map(e=>e.at)),days=Math.max(1,(now-Math.max(from,first))/864e5);
  const K=G.filter(e=>e.kaka),ps=G.map(e=>e.at).sort((a,b)=>a-b),gaps=ps.slice(1).map((t,i)=>(t-ps[i])/36e5);
  const avg=gaps.length?gaps.reduce((a,b)=>a+b,0)/gaps.length:0,mx=gaps.length?Math.max(...gaps):0;
@@ -366,11 +379,28 @@ function renderStats(){
  for(let i=nd-1;i>=0;i--){const a=d0.getTime()-i*864e5,x=G.filter(e=>e.at>=a&&e.at<a+864e5);D.push({d:new Date(a),p:x.filter(e=>!e.kaka).length,k:x.filter(e=>e.kaka).length})}
  const dm=Math.max(1,...D.map(d=>d.p+d.k)),step=nd>14?7:nd>7?2:1;
  $('sDays').innerHTML=D.map((d,i)=>`<div class="col" title="${esc(d.d.toLocaleDateString('de-DE')+': Pipi '+d.p+', Pipi + Kaka '+d.k)}"><i style="--c:var(--pipi);height:${d.p/dm*100}%"></i><i style="--c:var(--kaka);height:${d.k/dm*100}%"></i>${(nd-1-i)%step===0?`<span class="x">${d.d.getDate()}.${d.d.getMonth()+1}.</span>`:''}</div>`).join('');
- const H=Array.from({length:24},()=>({p:0,k:0}));for(const e of G){const h=new Date(e.at).getHours();if(e.kaka)H[h].k++;else H[h].p++}
- const hm=Math.max(1,...H.map(h=>h.p+h.k));
- $('sHrs').innerHTML=H.map((h,i)=>`<div class="col" title="${i}–${i+1} Uhr: Pipi ${h.p}, Pipi + Kaka ${h.k}"><i style="--c:var(--pipi);height:${h.p/hm*100}%"></i><i style="--c:var(--kaka);height:${h.k/hm*100}%"></i></div>`).join('');
- const peak=H.map((h,i)=>[h.p+h.k,i]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]>0).slice(0,3).map(x=>x[1]).sort((a,b)=>a-b);
- $('sHrsNote').textContent=peak.length?'Häufigste Gassi-Zeiten: '+peak.map(h=>h+'–'+(h+1)+' Uhr').join(', '):'';
+ /* Tagesband: eine Zeile pro Tag, 0–24 Uhr, ein Punkt je Runde */
+ const red=Number(limits.pipi&&limits.pipi.r)||6,allFirst=Math.min(now,...events.filter(e=>e.kind==='gassi').map(e=>e.at)),fd=new Date(allFirst);fd.setHours(0,0,0,0);const nb=per==='a'?Math.max(1,Math.min(14,Math.round((d0-fd)/864e5)+1)):7;
+ const allG=events.filter(e=>e.kind==='gassi'&&e.at<=now);
+ const B=[];for(let i=0;i<nb;i++){const a=d0.getTime()-i*864e5,dd=new Date(a);
+  const x=allG.filter(e=>e.at>=a&&e.at<a+864e5).sort((p,q)=>p.at-q.at);B.push({a,d:dd,x})}
+ const pos=t=>((t-new Date(t).setHours(0,0,0,0))/864e5*100).toFixed(2);
+ $('sBand').innerHTML=B.map((b,i)=>{let h='';
+  for(let k=1;k<b.x.length;k++){const g=(b.x[k].at-b.x[k-1].at)/36e5,l=pos(b.x[k-1].at),r=pos(b.x[k].at);
+   h+=`<i class="gp${g>red?' red':''}" style="left:${l}%;width:${(r-l).toFixed(2)}%" title="${esc('Lücke '+fmtH(g))}"></i>`}
+  h+=b.x.map(e=>`<i class="dt${e.kaka?' k':''}" style="left:${pos(e.at)}%" title="${esc(hhmm(e.at)+' '+label(e)+(e.len?' · '+e.len:'')+(e.who?' · '+e.who:''))}"></i>`).join('');
+  const lb=i===0?'Heute':i===1?'Gestern':b.d.toLocaleDateString('de-DE',{weekday:'short'})+' '+b.d.getDate()+'.';
+  return`<span class="bl">${esc(lb)}</span><div class="bt">${h}</div>`}).join('')+'<div class="ax"><span style="left:0">0</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24 Uhr</span></div>';
+ $('sBandLeg').innerHTML=`<span><i class="ho"></i>Pipi</span><span><i class="fi"></i>Pipi + Kaka</span><span><i class="rd"></i>Lücke über ${num(red)} Std</span>`;
+ const tmin=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()},fmtT=m=>{m=Math.round(m);return pad(Math.floor(m/60)%24)+':'+pad(m%60)+' Uhr'};
+ const av=a=>a.reduce((p,q)=>p+q,0)/a.length;
+ const fr=B.filter(b=>b.x.length).map(b=>tmin(b.x[0].at));
+ const done=B.filter((b,i)=>i>0&&b.x.length);const la=done.map(b=>tmin(b.x[b.x.length-1].at));
+ let dayGap=0;for(const b of B)for(let k=1;k<b.x.length;k++)dayGap=Math.max(dayGap,(b.x[k].at-b.x[k-1].at)/36e5);
+ const np=[];for(let i=1;i<B.length;i++){const p=B[i],n=B[i-1];if(p.x.length&&n.x.length)np.push((n.x[0].at-p.x[p.x.length-1].at)/36e5)}
+ $('sBandKpi').innerHTML=[['Erste Runde Ø',fr.length?fmtT(av(fr)):'–'],['Letzte Runde Ø',la.length?fmtT(av(la)):'–'],['Längste Lücke tagsüber',dayGap?fmtH(dayGap):'–',dayGap>red?'var(--bad)':'var(--gassi)'],['Nachtpause Ø',np.length?fmtH(av(np)):'–']]
+  .map(k=>`<div class="kpi" style="--c:${k[2]||'var(--gassi)'}"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+ $('sBandNote').textContent='Letzte '+nb+(nb==1?' Tag':' Tage')+', neuester oben. Punkt antippen bzw. darauf zeigen für Uhrzeit und Person. „Letzte Runde“ und „Nachtpause“ ohne heute, weil der Tag noch läuft. Rot ab der roten Warnzeit für Pipi.';
  $('sFoot').textContent='Gezählt werden nur Gassi-Runden (Pipi bzw. Pipi + Kaka), kein Futter. '+G.length+' Runden seit '+new Date(Math.max(from,first)).toLocaleDateString('de-DE')+'. Abstände inkl. Nacht. Länge angegeben bei '+G.filter(e=>e.len).length+' von '+G.length+' Runden (kurz '+G.filter(e=>e.len==='kurz').length+', mittel '+G.filter(e=>e.len==='mittel').length+', lang '+G.filter(e=>e.len==='lang').length+').';
 }
 $('sPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.v;renderStats()};
@@ -451,6 +481,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.2',d:'06.12.2026',c:['Weniger Wettbewerb: „Meisterschaft“ heißt jetzt „Team Rudy“','Oben steht die gemeinsame Rundenzahl der Familie statt „wer führt“','Kein Siegertreppchen und keine Plätze mehr; jeder sieht weiter seine Runden und die Abzeichen','Neues Tagesband statt Tageszeit-Diagramm: pro Tag eine Zeile von 0 bis 24 Uhr, ein Punkt je Runde (hohl = Pipi, gefüllt = Pipi + Kaka)','Lücken über der roten Warnzeit (6 Std) rot markiert','Neue Kennzahlen: erste Runde Ø, letzte Runde Ø, längste Lücke tagsüber, Nachtpause Ø','Woche und Monat zeigen die letzten 7 Tage, Gesamt die letzten 14 Tage']},
  {v:'2.1',d:'02.12.2026',c:['Länge der Gassi-Runde: kurz (unter 10 Min), mittel (10–30 Min), lang (über 30 Min) – freiwillig, direkt nach dem Tipp in der Leiste unten','Länge beim Nachtragen und Ändern einstellbar','Länge im Verlauf sichtbar','Neues Abzeichen „Langstrecke“; Rangliste zählt weiter die Runden']},
  {v:'2.0',d:'02.12.2026',c:['Eigene App mit eigener Adresse, unabhängig von Claude','Name bleibt auf jedem Gerät dauerhaft gespeichert','Einmalige Anmeldung mit dem Familien-Login','Funktioniert auch ohne Netz; Einträge werden nachgereicht','Daten sichern und einspielen (inkl. Übernahme aus der Claude-Version)']},
  {v:'1.9',d:'02.12.2026',c:['Name wird erst beim ersten Eintrag abgefragt – der Eintrag wird danach sofort gespeichert','Name gilt bis zum Neustart der App; Wechsel oben rechts','Namensleiste und Hinweis zum Home-Bildschirm entfernt (funktionierte in Claude nicht)']},
