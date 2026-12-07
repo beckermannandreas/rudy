@@ -128,6 +128,8 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
 .band .ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}.band .ax span:first-child{transform:none}.band .ax span:last-child{transform:translateX(-100%)}
 .leg i.ho{background:none;border:2px solid var(--kaka);border-radius:50%;box-sizing:border-box}
 .leg i.fi{background:var(--kaka);border-radius:50%}
+.pchk{display:flex;align-items:center;gap:10px;font-size:16px;margin:8px 0;min-height:40px}
+.pchk input{width:22px;height:22px;accent-color:var(--gassi)}
 .leg i.rd{background:var(--bad);height:3px;border-radius:2px;vertical-align:middle}
 .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft)}
@@ -226,6 +228,16 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
     <div class="set" id="setGrid"></div>
     <div class="acts"><button class="ok" id="saveSet" type="button">Speichern</button> <span class="h" id="setMsg"></span></div>
   </details>
+  <details id="pushBox">
+    <summary>Benachrichtigungen</summary>
+    <p class="h" id="pushInfo">Nachrichten aufs Handy, auch wenn die App zu ist. Gilt nur für dieses Gerät.</p>
+    <div id="pushOpts">
+      <label class="pchk"><input type="checkbox" id="pFutter" checked> Rudy wurde gefüttert</label>
+      <label class="pchk"><input type="checkbox" id="pGassi" checked> Gassi überfällig (nach der roten Warnzeit, nur 7–22 Uhr)</label>
+    </div>
+    <div class="acts"><button class="ok" id="pushOn" type="button">Einschalten</button><button class="sec" id="pushTest" type="button" hidden>Probe-Nachricht</button><button class="sec" id="pushOff" type="button" hidden>Ausschalten</button></div>
+    <p class="h" id="pushMsg"></p>
+  </details>
   <details>
     <summary>Daten &amp; Anmeldung</summary>
     <p class="h">Sicherung als Datei herunterladen oder eine Sicherung bzw. die Altdaten aus Claude einspielen. Vorhandene Einträge werden dabei nicht doppelt angelegt.</p>
@@ -273,6 +285,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 {
@@ -313,7 +326,7 @@ document.querySelectorAll('.dlg').forEach(d=>d.addEventListener('click',e=>{if(e
 $('whoSeg').innerHTML=NAMES.map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('');
 let pending=null;
 $('nmBtns').innerHTML=NAMES.map(n=>`<button type="button" class="choice" style="background:var(--gassi)" data-n="${n}">${n}</button>`).join('');
-function setMe(n){me=n;saveWho(n);renderWho()}
+function setMe(n){me=n;saveWho(n);renderWho();if(window.pushWho)window.pushWho()}
 $('nmBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMe(b.dataset.n);close('dName');const f=pending;pending=null;if(f)f()};
 function withMe(title,cb){if(me){cb();return}pending=cb;$('nmTitle').textContent=title;open('dName')}
 $('whoSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setMe(b.dataset.n);close('dWho');toast('Name auf diesem Gerät: '+me)};
@@ -481,6 +494,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.3',d:'06.12.2026',c:['Benachrichtigungen aufs Handy: „Rudy wurde gefüttert“ und „Gassi überfällig“','Pro Gerät einschalten unter „Benachrichtigungen“, beide Anlässe einzeln abwählbar','Wer gefüttert hat, bekommt die Futter-Nachricht nicht selbst','Gassi-Erinnerung nur 7–22 Uhr und höchstens einmal pro Runde']},
  {v:'2.2',d:'06.12.2026',c:['Weniger Wettbewerb: „Meisterschaft“ heißt jetzt „Team Rudy“','Oben steht die gemeinsame Rundenzahl der Familie statt „wer führt“','Kein Siegertreppchen und keine Plätze mehr; jeder sieht weiter seine Runden und die Abzeichen','Neues Tagesband statt Tageszeit-Diagramm: pro Tag eine Zeile von 0 bis 24 Uhr, ein Punkt je Runde (hohl = Pipi, gefüllt = Pipi + Kaka)','Lücken über der roten Warnzeit (6 Std) rot markiert','Neue Kennzahlen: erste Runde Ø, letzte Runde Ø, längste Lücke tagsüber, Nachtpause Ø','Woche und Monat zeigen die letzten 7 Tage, Gesamt die letzten 14 Tage']},
  {v:'2.1',d:'02.12.2026',c:['Länge der Gassi-Runde: kurz (unter 10 Min), mittel (10–30 Min), lang (über 30 Min) – freiwillig, direkt nach dem Tipp in der Leiste unten','Länge beim Nachtragen und Ändern einstellbar','Länge im Verlauf sichtbar','Neues Abzeichen „Langstrecke“; Rangliste zählt weiter die Runden']},
  {v:'2.0',d:'02.12.2026',c:['Eigene App mit eigener Adresse, unabhängig von Claude','Name bleibt auf jedem Gerät dauerhaft gespeichert','Einmalige Anmeldung mit dem Familien-Login','Funktioniert auch ohne Netz; Einträge werden nachgereicht','Daten sichern und einspielen (inkl. Übernahme aus der Claude-Version)']},
@@ -539,6 +553,50 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 const CFG=window.RUDY_CONFIG||{};
+
+/* push notifications (2.3): one doc per device in collection "push", sent by Cloud Functions */
+let msg=null,pushReady=false;
+const pGet=()=>{try{return localStorage.getItem('rudy_push')}catch(e){return null}},pSet=v=>{try{v?localStorage.setItem('rudy_push',v):localStorage.removeItem('rudy_push')}catch(e){}};
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushUi(t){const on=!!pGet()&&window.Notification&&Notification.permission==='granted';
+ $('pushOn').hidden=on;$('pushOff').hidden=!on;$('pushTest').hidden=!on;if(t!==undefined)$('pushMsg').textContent=t}
+function pushPrefs(){return{futter:$('pFutter').checked,gassi:$('pGassi').checked}}
+async function pushSave(token){await db.collection('push').doc(token).set({token,who:me||'',...pushPrefs(),at:Date.now(),dev:navigator.userAgent.slice(0,150)})}
+async function pushToken(){const reg=await navigator.serviceWorker.ready;
+ return msg.getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg})}
+async function pushInit(){
+ const box=$('pushBox');
+ if(!CFG.vapidKey){box.hidden=true;return}
+ let ok=false;try{ok='serviceWorker' in navigator&&'Notification' in window&&!!firebase.messaging&&await firebase.messaging.isSupported()}catch(e){}
+ if(!ok){$('pushOpts').hidden=true;$('pushOn').hidden=true;
+  $('pushInfo').textContent=isIOS&&!standalone?'Auf dem iPhone gehen Benachrichtigungen nur in der App vom Home-Bildschirm: In Safari „Teilen“ → „Zum Home-Bildschirm“, dann Rudy von dort öffnen (iOS 16.4 oder neuer).':'Dieses Gerät bzw. dieser Browser unterstützt keine Benachrichtigungen.';return}
+ if(!msg){msg=firebase.messaging();
+  msg.onMessage(p=>{const n=p&&p.notification||{};toast((n.title||'Rudy')+(n.body?': '+n.body:''),null,6000)})}
+ pushReady=true;
+ const old=pGet();
+ if(old){try{const snap=await db.collection('push').doc(old).get();if(snap.exists){const x=snap.data();$('pFutter').checked=x.futter!==false;$('pGassi').checked=x.gassi!==false}}catch(e){}}
+ if(old&&Notification.permission==='granted'){ // refresh token once per start
+  try{const t=await pushToken();if(t&&t!==old){await db.collection('push').doc(old).delete().catch(()=>{});pSet(t)}await pushSave(t||old)}catch(e){}}
+ else if(old&&Notification.permission==='denied'){db.collection('push').doc(old).delete().catch(()=>{});pSet(null)}
+ pushUi()}
+$('pushOn').onclick=()=>withMe('Wer bekommt die Nachrichten?',async()=>{
+ if(!pushReady){pushUi('Noch nicht bereit – bitte kurz warten.');return}
+ $('pushOn').disabled=true;pushUi('Einen Moment …');
+ try{const perm=await Notification.requestPermission();
+  if(perm!=='granted'){pushUi(perm==='denied'?'Benachrichtigungen sind blockiert. Erlauben unter Einstellungen → Mitteilungen → Rudy.':'Nicht erlaubt.');return}
+  const t=await pushToken();if(!t)throw new Error('kein Token');
+  const old=pGet();if(old&&old!==t)db.collection('push').doc(old).delete().catch(()=>{});
+  pSet(t);await pushSave(t);pushUi('Eingeschaltet für '+(me||'dieses Gerät')+'.')}
+ catch(e){console.warn(e);pushUi('Einschalten hat nicht geklappt'+(e&&e.code?' ('+e.code+')':'')+'. App schließen, neu öffnen und noch einmal versuchen.')}
+ finally{$('pushOn').disabled=false}});
+$('pushOff').onclick=async()=>{const t=pGet();pSet(null);
+ try{if(t)await db.collection('push').doc(t).delete()}catch(e){}
+ try{if(msg)await msg.deleteToken()}catch(e){}
+ pushUi('Ausgeschaltet.')};
+$('pushTest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Rudy',{body:'Probe: So sehen Rudy-Nachrichten aus.',icon:'icon-192.png',tag:'rudy-test'});pushUi('Probe gesendet. Kam nichts an? Mitteilungen für Rudy in den Einstellungen prüfen.')}catch(e){pushUi('Probe ging nicht: '+(e&&e.message||e))}};
+['pFutter','pGassi'].forEach(id=>$(id).onchange=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({...pushPrefs(),at:Date.now()},{merge:true}).then(()=>pushUi('Gespeichert.')).catch(fail)});
+window.pushWho=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({who:me||''},{merge:true}).catch(()=>{})};
 if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
  $('vLogin').hidden=false;$('loginForm').hidden=true;
  $('vLogin').querySelector('p').textContent=window.firebase?'Einrichtung noch nicht abgeschlossen: Firebase-Zugangsdaten fehlen in firebase-config.js.':'Keine Verbindung. Bitte Internet prüfen und die App neu öffnen.';
@@ -569,6 +627,7 @@ if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
   unsubs.push(db.doc('settings/main').onSnapshot(s=>{const l=s.exists&&s.data().limits;if(l&&typeof l==='object'){
    for(const c of CARDS){const x=l[c.k];if(x&&+x.w>0&&+x.r>0)limits[c.k]={w:+x.w,r:+x.r}}renderSet();render()}},()=>{}));
   if(!me)setTimeout(()=>{if(!me)open('dWho')},400);
+  pushInit();
  });
 }
 }

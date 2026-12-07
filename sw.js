@@ -1,5 +1,15 @@
 // Service Worker: App startet auch ohne Netz; Daten puffert Firebase selbst.
-const C = 'rudy-2.2';
+// Ab 2.3 empfängt er auch Push-Nachrichten (Firebase Cloud Messaging).
+try {
+  self.window = {};                       // firebase-config.js schreibt nach window.RUDY_CONFIG
+  importScripts('./firebase-config.js');
+  const CFG = self.window.RUDY_CONFIG || {};
+  delete self.window;
+  importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+                'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+  if (CFG.firebase && CFG.vapidKey) { firebase.initializeApp(CFG.firebase); firebase.messaging(); }
+} catch (e) { /* ohne Netz beim ersten Start: App läuft trotzdem, Push folgt beim nächsten Update */ }
+const C = 'rudy-2.3';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)));

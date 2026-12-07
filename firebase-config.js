@@ -10,5 +10,7 @@ window.RUDY_CONFIG = {
     appId: "1:193044435283:web:46a1abb29f1575f1d511a6"
   },
   // Gemeinsames Familien-Login (Firebase-Konto, nicht das Gmail-Passwort)
-  familyEmail: "graheland@gmail.com"
+  familyEmail: "graheland@gmail.com",
+  // Web-Push-Schlüssel (öffentlich) aus Firebase: Projekteinstellungen > Cloud Messaging > Web-Push-Zertifikate
+  vapidKey: "BN-3CZP4knNGMtnbtQrUeD4KOCnPONwTD99uh0FgkTRK6rKPyg18q_MdaXJFCxyvbezAsuSI2zJAzvW0c7cl-Lk"
 };
