@@ -1,0 +1,49 @@
+# Lädt den Rudy-Server (Firebase Cloud Functions) automatisch hoch,
+# sobald sich etwas im Ordner server/ ändert. Kein Mac nötig.
+# Der Zugang liegt als GitHub-Secret FIREBASE_SERVICE_ACCOUNT (nie im Repo).
+name: Server hochladen
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/deploy-server.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Zugang prüfen
+        id: sa
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "Secret FIREBASE_SERVICE_ACCOUNT fehlt noch – überspringe Upload."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Abhängigkeiten
+        if: steps.sa.outputs.ok == 'true'
+        working-directory: server/functions
+        run: npm ci
+      - name: Zu Firebase hochladen
+        if: steps.sa.outputs.ok == 'true'
+        working-directory: server
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: npx -y firebase-tools@latest deploy --only functions --project rudy-logbuch --non-interactive --force
+      - name: Aufräumen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

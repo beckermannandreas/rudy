@@ -1,0 +1,75 @@
+// Rudy Logbuch – Push-Nachrichten (Version 2.6)
+// 1) "Rudy wurde gefüttert" an alle anderen, sobald Futter eingetragen wird
+// 2) "Gassi überfällig", wenn die letzte Runde länger her ist als die rote Pipi-Warnzeit (nur 8–22 Uhr, eine Erinnerung je Runde)
+const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { setGlobalOptions } = require('firebase-functions/v2');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
+const { getMessaging } = require('firebase-admin/messaging');
+
+const REGION = process.env.RUDY_REGION || 'europe-west3'; // muss zum Firestore-Standort passen
+setGlobalOptions({ region: REGION, maxInstances: 2 });
+initializeApp();
+const db = getFirestore();
+const TZ = 'Europe/Berlin';
+const APP = 'https://beckermannandreas.github.io/rudy/';
+
+const hhmm = ms => new Date(ms).toLocaleTimeString('de-DE', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const berlinHour = ms => Number(new Date(ms).toLocaleString('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }));
+const dur = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' Std'; };
+
+// an alle Geräte senden, die den Anlass eingeschaltet haben; ungültige Geräte aufräumen
+// wants(x): soll dieses Gerät die Nachricht bekommen? (x = Einstellungen des Geräts)
+async function send(kind, title, body, exceptWho, wants, tag) {
+  const ok = wants || (x => x[kind] !== false);
+  const snap = await db.collection('push').get();
+  const targets = snap.docs.filter(d => { const x = d.data(); return x.token && ok(x) && (!exceptWho || x.who !== exceptWho); });
+  if (!targets.length) return 0;
+  const res = await getMessaging().sendEach(targets.map(d => ({
+    token: d.data().token,
+    // nur Daten: der eigene Service Worker zeigt die Nachricht selbst an (zuverlässiger auf dem iPhone)
+    webpush: { headers: { Urgency: 'high', TTL: '3600' }, data: { title, body, tag: tag || ('rudy-' + kind), link: APP } }
+  })));
+  const dead = [];
+  res.responses.forEach((r, i) => {
+    const c = r.error && r.error.code;
+    if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token') dead.push(targets[i].ref.delete());
+  });
+  await Promise.all(dead);
+  return res.successCount;
+}
+
+// Neuer Eintrag: Futter an alle mit "futter" oder "alle"; Gassi-Runden an Geräte mit "alle" (Jeder neue Eintrag, Standard an)
+const what = x => { const p = x.pipi || x.type === 'pipi', k = x.kaka || x.type === 'kaka'; return k ? (p ? 'Pipi + Kaka' : 'Kaka') : p ? 'Pipi' : 'Gassi ohne Geschäft'; };
+exports.futterPush = onDocumentCreated('events/{id}', async ev => {
+  const x = ev.data && ev.data.data();
+  if (!x || !['futter', 'gassi', 'pipi', 'kaka'].includes(x.type)) return;
+  const at = Number(x.at) || 0;
+  if (Math.abs(Date.now() - at) > 30 * 60e3) return; // Nachträge und Daten-Import nicht melden
+  const who = String(x.who || '');
+  if (x.type === 'futter') {
+    await send('futter', 'Rudy wurde gefüttert' + (who ? ' (' + who + ')' : ''), 'um ' + hhmm(at) + ' Uhr', who, d => d.futter !== false || d.alle !== false);
+  } else {
+    await send('alle', (who ? who + ': ' : '') + what(x), 'um ' + hhmm(at) + ' Uhr' + (x.len ? ' · Runde ' + x.len : ''), who, d => d.alle !== false, 'rudy-e-' + ev.params.id);
+  }
+});
+
+exports.gassiCheck = onSchedule({ schedule: 'every 15 minutes', timeZone: TZ }, async () => {
+  const now = Date.now(), h = berlinHour(now);
+  if (h < 8 || h >= 22) return; // nur 8–22 Uhr
+  const [evs, set, st] = await Promise.all([
+    db.collection('events').orderBy('at', 'desc').limit(30).get(),
+    db.doc('settings/main').get(),
+    db.doc('settings/push').get()
+  ]);
+  const last = evs.docs.map(d => ({ id: d.id, ...d.data() })).find(e => ['gassi', 'pipi', 'kaka'].includes(e.type) && Number(e.at) <= now);
+  if (!last) return;
+  const lim = set.exists && set.data().limits && set.data().limits.pipi;
+  const red = (lim && Number(lim.r) > 0) ? Number(lim.r) : 6;
+  const gap = (now - Number(last.at)) / 36e5;
+  if (gap < red) return;
+  if (st.exists && st.data().gassiFor === last.id) return; // für diese Runde schon erinnert
+  await db.doc('settings/push').set({ gassiFor: last.id, gassiAt: now }, { merge: true });
+  await send('gassi', 'Gassi überfällig', 'Letzte Runde vor ' + dur(gap) + ' (' + hhmm(Number(last.at)) + ' Uhr' + (last.who ? ', ' + last.who : '') + ')');
+});
