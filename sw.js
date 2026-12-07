@@ -9,7 +9,7 @@ try {
                 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
   if (CFG.firebase && CFG.vapidKey) { firebase.initializeApp(CFG.firebase); firebase.messaging(); }
 } catch (e) { /* ohne Netz beim ersten Start: App läuft trotzdem, Push folgt beim nächsten Update */ }
-const C = 'rudy-2.3';
+const C = 'rudy-2.4';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)));

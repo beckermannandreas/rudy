@@ -234,6 +234,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
     <div id="pushOpts">
       <label class="pchk"><input type="checkbox" id="pFutter" checked> Rudy wurde gefüttert</label>
       <label class="pchk"><input type="checkbox" id="pGassi" checked> Gassi überfällig (nach der roten Warnzeit, nur 7–22 Uhr)</label>
+      <label class="pchk"><input type="checkbox" id="pAlle" checked> Jeder neue Eintrag der anderen (Pipi, Kaka, Futter)</label>
     </div>
     <div class="acts"><button class="ok" id="pushOn" type="button">Einschalten</button><button class="sec" id="pushTest" type="button" hidden>Probe-Nachricht</button><button class="sec" id="pushOff" type="button" hidden>Ausschalten</button></div>
     <p class="h" id="pushMsg"></p>
@@ -494,6 +495,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.4',d:'07.12.2026',c:['Neu wählbar: Nachricht bei jedem neuen Eintrag der anderen, z. B. „Rian: Pipi + Kaka um 14:05 Uhr · lang“','Standardmäßig an, abwählbar unter „Benachrichtigungen“','Eigene Einträge lösen keine Nachricht aus; Futter kommt nicht doppelt']},
  {v:'2.3',d:'06.12.2026',c:['Benachrichtigungen aufs Handy: „Rudy wurde gefüttert“ und „Gassi überfällig“','Pro Gerät einschalten unter „Benachrichtigungen“, beide Anlässe einzeln abwählbar','Wer gefüttert hat, bekommt die Futter-Nachricht nicht selbst','Gassi-Erinnerung nur 7–22 Uhr und höchstens einmal pro Runde']},
  {v:'2.2',d:'06.12.2026',c:['Weniger Wettbewerb: „Meisterschaft“ heißt jetzt „Team Rudy“','Oben steht die gemeinsame Rundenzahl der Familie statt „wer führt“','Kein Siegertreppchen und keine Plätze mehr; jeder sieht weiter seine Runden und die Abzeichen','Neues Tagesband statt Tageszeit-Diagramm: pro Tag eine Zeile von 0 bis 24 Uhr, ein Punkt je Runde (hohl = Pipi, gefüllt = Pipi + Kaka)','Lücken über der roten Warnzeit (6 Std) rot markiert','Neue Kennzahlen: erste Runde Ø, letzte Runde Ø, längste Lücke tagsüber, Nachtpause Ø','Woche und Monat zeigen die letzten 7 Tage, Gesamt die letzten 14 Tage']},
  {v:'2.1',d:'02.12.2026',c:['Länge der Gassi-Runde: kurz (unter 10 Min), mittel (10–30 Min), lang (über 30 Min) – freiwillig, direkt nach dem Tipp in der Leiste unten','Länge beim Nachtragen und Ändern einstellbar','Länge im Verlauf sichtbar','Neues Abzeichen „Langstrecke“; Rangliste zählt weiter die Runden']},
@@ -561,7 +563,7 @@ const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform===
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function pushUi(t){const on=!!pGet()&&window.Notification&&Notification.permission==='granted';
  $('pushOn').hidden=on;$('pushOff').hidden=!on;$('pushTest').hidden=!on;if(t!==undefined)$('pushMsg').textContent=t}
-function pushPrefs(){return{futter:$('pFutter').checked,gassi:$('pGassi').checked}}
+function pushPrefs(){return{futter:$('pFutter').checked,gassi:$('pGassi').checked,alle:$('pAlle').checked}}
 async function pushSave(token){await db.collection('push').doc(token).set({token,who:me||'',...pushPrefs(),at:Date.now(),dev:navigator.userAgent.slice(0,150)})}
 async function pushToken(){const reg=await navigator.serviceWorker.ready;
  return msg.getToken({vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg})}
@@ -575,7 +577,7 @@ async function pushInit(){
   msg.onMessage(p=>{const n=p&&p.notification||{};toast((n.title||'Rudy')+(n.body?': '+n.body:''),null,6000)})}
  pushReady=true;
  const old=pGet();
- if(old){try{const snap=await db.collection('push').doc(old).get();if(snap.exists){const x=snap.data();$('pFutter').checked=x.futter!==false;$('pGassi').checked=x.gassi!==false}}catch(e){}}
+ if(old){try{const snap=await db.collection('push').doc(old).get();if(snap.exists){const x=snap.data();$('pFutter').checked=x.futter!==false;$('pGassi').checked=x.gassi!==false;$('pAlle').checked=x.alle!==false}}catch(e){}}
  if(old&&Notification.permission==='granted'){ // refresh token once per start
   try{const t=await pushToken();if(t&&t!==old){await db.collection('push').doc(old).delete().catch(()=>{});pSet(t)}await pushSave(t||old)}catch(e){}}
  else if(old&&Notification.permission==='denied'){db.collection('push').doc(old).delete().catch(()=>{});pSet(null)}
@@ -595,7 +597,7 @@ $('pushOff').onclick=async()=>{const t=pGet();pSet(null);
  try{if(msg)await msg.deleteToken()}catch(e){}
  pushUi('Ausgeschaltet.')};
 $('pushTest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Rudy',{body:'Probe: So sehen Rudy-Nachrichten aus.',icon:'icon-192.png',tag:'rudy-test'});pushUi('Probe gesendet. Kam nichts an? Mitteilungen für Rudy in den Einstellungen prüfen.')}catch(e){pushUi('Probe ging nicht: '+(e&&e.message||e))}};
-['pFutter','pGassi'].forEach(id=>$(id).onchange=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({...pushPrefs(),at:Date.now()},{merge:true}).then(()=>pushUi('Gespeichert.')).catch(fail)});
+['pFutter','pGassi','pAlle'].forEach(id=>$(id).onchange=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({...pushPrefs(),at:Date.now()},{merge:true}).then(()=>pushUi('Gespeichert.')).catch(fail)});
 window.pushWho=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({who:me||''},{merge:true}).catch(()=>{})};
 if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
  $('vLogin').hidden=false;$('loginForm').hidden=true;
