@@ -495,6 +495,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.5',d:'07.12.2026',c:['Nachrichten zeigen das Wichtigste gleich in der Überschrift, z. B. „Rian: Pipi + Kaka“','Nachrichten kommen zuverlässiger auf dem iPhone an, auch wenn die App offen ist','Antippen einer Nachricht öffnet Rudy']},
  {v:'2.4',d:'07.12.2026',c:['Neu wählbar: Nachricht bei jedem neuen Eintrag der anderen, z. B. „Rian: Pipi + Kaka um 14:05 Uhr · lang“','Standardmäßig an, abwählbar unter „Benachrichtigungen“','Eigene Einträge lösen keine Nachricht aus; Futter kommt nicht doppelt']},
  {v:'2.3',d:'06.12.2026',c:['Benachrichtigungen aufs Handy: „Rudy wurde gefüttert“ und „Gassi überfällig“','Pro Gerät einschalten unter „Benachrichtigungen“, beide Anlässe einzeln abwählbar','Wer gefüttert hat, bekommt die Futter-Nachricht nicht selbst','Gassi-Erinnerung nur 7–22 Uhr und höchstens einmal pro Runde']},
  {v:'2.2',d:'06.12.2026',c:['Weniger Wettbewerb: „Meisterschaft“ heißt jetzt „Team Rudy“','Oben steht die gemeinsame Rundenzahl der Familie statt „wer führt“','Kein Siegertreppchen und keine Plätze mehr; jeder sieht weiter seine Runden und die Abzeichen','Neues Tagesband statt Tageszeit-Diagramm: pro Tag eine Zeile von 0 bis 24 Uhr, ein Punkt je Runde (hohl = Pipi, gefüllt = Pipi + Kaka)','Lücken über der roten Warnzeit (6 Std) rot markiert','Neue Kennzahlen: erste Runde Ø, letzte Runde Ø, längste Lücke tagsüber, Nachtpause Ø','Woche und Monat zeigen die letzten 7 Tage, Gesamt die letzten 14 Tage']},
@@ -574,7 +575,7 @@ async function pushInit(){
  if(!ok){$('pushOpts').hidden=true;$('pushOn').hidden=true;
   $('pushInfo').textContent=isIOS&&!standalone?'Auf dem iPhone gehen Benachrichtigungen nur in der App vom Home-Bildschirm: In Safari „Teilen“ → „Zum Home-Bildschirm“, dann Rudy von dort öffnen (iOS 16.4 oder neuer).':'Dieses Gerät bzw. dieser Browser unterstützt keine Benachrichtigungen.';return}
  if(!msg){msg=firebase.messaging();
-  msg.onMessage(p=>{const n=p&&p.notification||{};toast((n.title||'Rudy')+(n.body?': '+n.body:''),null,6000)})}
+  /* Nachrichten zeigt der Service Worker selbst an */}
  pushReady=true;
  const old=pGet();
  if(old){try{const snap=await db.collection('push').doc(old).get();if(snap.exists){const x=snap.data();$('pFutter').checked=x.futter!==false;$('pGassi').checked=x.gassi!==false;$('pAlle').checked=x.alle!==false}}catch(e){}}
@@ -596,7 +597,7 @@ $('pushOff').onclick=async()=>{const t=pGet();pSet(null);
  try{if(t)await db.collection('push').doc(t).delete()}catch(e){}
  try{if(msg)await msg.deleteToken()}catch(e){}
  pushUi('Ausgeschaltet.')};
-$('pushTest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Rudy',{body:'Probe: So sehen Rudy-Nachrichten aus.',icon:'icon-192.png',tag:'rudy-test'});pushUi('Probe gesendet. Kam nichts an? Mitteilungen für Rudy in den Einstellungen prüfen.')}catch(e){pushUi('Probe ging nicht: '+(e&&e.message||e))}};
+$('pushTest').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Probe: Helen: Pipi + Kaka',{body:'um '+hhmm(Date.now())+' Uhr · Runde mittel',icon:'icon-192.png',tag:'rudy-test'});pushUi('Probe gesendet. Kam nichts an? Mitteilungen für Rudy in den Einstellungen prüfen.')}catch(e){pushUi('Probe ging nicht: '+(e&&e.message||e))}};
 ['pFutter','pGassi','pAlle'].forEach(id=>$(id).onchange=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({...pushPrefs(),at:Date.now()},{merge:true}).then(()=>pushUi('Gespeichert.')).catch(fail)});
 window.pushWho=()=>{const t=pGet();if(t&&db)db.collection('push').doc(t).set({who:me||''},{merge:true}).catch(()=>{})};
 if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
