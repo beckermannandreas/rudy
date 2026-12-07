@@ -233,7 +233,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:10px;border:1px soli
     <p class="h" id="pushInfo">Nachrichten aufs Handy, auch wenn die App zu ist. Gilt nur für dieses Gerät.</p>
     <div id="pushOpts">
       <label class="pchk"><input type="checkbox" id="pFutter" checked> Rudy wurde gefüttert</label>
-      <label class="pchk"><input type="checkbox" id="pGassi" checked> Gassi überfällig (nach der roten Warnzeit, nur 7–22 Uhr)</label>
+      <label class="pchk"><input type="checkbox" id="pGassi" checked> Gassi überfällig (nach der roten Warnzeit, nur 8–22 Uhr)</label>
       <label class="pchk"><input type="checkbox" id="pAlle" checked> Jeder neue Eintrag der anderen (Pipi, Kaka, Futter)</label>
     </div>
     <div class="acts"><button class="ok" id="pushOn" type="button">Einschalten</button><button class="sec" id="pushTest" type="button" hidden>Probe-Nachricht</button><button class="sec" id="pushOff" type="button" hidden>Ausschalten</button></div>
@@ -495,6 +495,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.6',d:'07.12.2026',c:['„Gassi überfällig“ kommt nur noch zwischen 8 und 22 Uhr']},
  {v:'2.5',d:'07.12.2026',c:['Nachrichten zeigen das Wichtigste gleich in der Überschrift, z. B. „Rian: Pipi + Kaka“','Nachrichten kommen zuverlässiger auf dem iPhone an, auch wenn die App offen ist','Antippen einer Nachricht öffnet Rudy']},
  {v:'2.4',d:'07.12.2026',c:['Neu wählbar: Nachricht bei jedem neuen Eintrag der anderen, z. B. „Rian: Pipi + Kaka um 14:05 Uhr · lang“','Standardmäßig an, abwählbar unter „Benachrichtigungen“','Eigene Einträge lösen keine Nachricht aus; Futter kommt nicht doppelt']},
  {v:'2.3',d:'06.12.2026',c:['Benachrichtigungen aufs Handy: „Rudy wurde gefüttert“ und „Gassi überfällig“','Pro Gerät einschalten unter „Benachrichtigungen“, beide Anlässe einzeln abwählbar','Wer gefüttert hat, bekommt die Futter-Nachricht nicht selbst','Gassi-Erinnerung nur 7–22 Uhr und höchstens einmal pro Runde']},

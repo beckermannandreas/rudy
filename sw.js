@@ -20,7 +20,7 @@ self.addEventListener('notificationclick', e => {
     return clients.openWindow(url);
   }));
 });
-const C = 'rudy-2.5';
+const C = 'rudy-2.6';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)));
