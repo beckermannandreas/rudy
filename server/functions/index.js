@@ -1,4 +1,4 @@
-// Rudy Logbuch – Push-Nachrichten (Version 2.6)
+// Rudy Logbuch – Push-Nachrichten (Version 2.7)
 // 1) "Rudy wurde gefüttert" an alle anderen, sobald Futter eingetragen wird
 // 2) "Gassi überfällig", wenn die letzte Runde länger her ist als die rote Pipi-Warnzeit (nur 8–22 Uhr, eine Erinnerung je Runde)
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
@@ -24,7 +24,8 @@ const dur = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':'
 async function send(kind, title, body, exceptWho, wants, tag) {
   const ok = wants || (x => x[kind] !== false);
   const snap = await db.collection('push').get();
-  const targets = snap.docs.filter(d => { const x = d.data(); return x.token && ok(x) && (!exceptWho || x.who !== exceptWho); });
+  const except = [].concat(exceptWho || []);
+  const targets = snap.docs.filter(d => { const x = d.data(); return x.token && ok(x) && !except.includes(x.who); });
   if (!targets.length) return 0;
   const res = await getMessaging().sendEach(targets.map(d => ({
     token: d.data().token,
@@ -47,11 +48,13 @@ exports.futterPush = onDocumentCreated('events/{id}', async ev => {
   if (!x || !['futter', 'gassi', 'pipi', 'kaka'].includes(x.type)) return;
   const at = Number(x.at) || 0;
   if (Math.abs(Date.now() - at) > 30 * 60e3) return; // Nachträge und Daten-Import nicht melden
-  const who = String(x.who || '');
+  // mehrere Personen möglich: who + also[]
+  const ws = [String(x.who || ''), ...(Array.isArray(x.also) ? x.also.map(String) : [])].filter((v, i, a) => v && a.indexOf(v) === i);
+  const who = ws.length >= 4 ? 'Familie' : ws.length < 3 ? ws.join(' & ') : ws.slice(0, -1).join(', ') + ' & ' + ws[ws.length - 1];
   if (x.type === 'futter') {
-    await send('futter', 'Rudy wurde gefüttert' + (who ? ' (' + who + ')' : ''), 'um ' + hhmm(at) + ' Uhr', who, d => d.futter !== false || d.alle !== false);
+    await send('futter', 'Rudy wurde gefüttert' + (who ? ' (' + who + ')' : ''), 'um ' + hhmm(at) + ' Uhr', ws, d => d.futter !== false || d.alle !== false);
   } else {
-    await send('alle', (who ? who + ': ' : '') + what(x), 'um ' + hhmm(at) + ' Uhr' + (x.len ? ' · Runde ' + x.len : ''), who, d => d.alle !== false, 'rudy-e-' + ev.params.id);
+    await send('alle', (who ? who + ': ' : '') + what(x), 'um ' + hhmm(at) + ' Uhr' + (x.len ? ' · Runde ' + x.len : ''), ws, d => d.alle !== false, 'rudy-e-' + ev.params.id);
   }
 });
 
