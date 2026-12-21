@@ -62,14 +62,14 @@ h2{font:600 19px/1.2 Fredoka,sans-serif;margin:0}
 .st .lvl{font-size:11.5px;font-weight:800;color:var(--s);letter-spacing:.02em;text-transform:uppercase}
 /* große Buttons */
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.big{border:0;border-radius:24px;min-height:128px;font:600 24px Fredoka,sans-serif;color:#fff;background:var(--c);cursor:pointer;
+.big{border:0;border-radius:24px;min-height:168px;font:600 30px Fredoka,sans-serif;color:#fff;background:var(--c);cursor:pointer;
 display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;text-align:left;
 box-shadow:0 8px 20px -8px var(--c),inset 0 1px 0 rgba(255,255,255,.25);background-image:linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.06));transition:transform .1s}
 .big:active{transform:scale(.97)}
-.big .bi{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
-.big svg{width:26px;height:26px}
-.big small{display:block;font:700 13px Nunito,sans-serif;opacity:.85}
-.big.wide{grid-column:1/-1;min-height:84px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
+.big .bi{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
+.big svg{width:32px;height:32px}
+.big small{display:block;font:700 15px Nunito,sans-serif;opacity:.85}
+.big.wide{grid-column:1/-1;min-height:112px;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px}
 .big:disabled{opacity:.45}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hrow{display:flex;align-items:center;gap:10px;margin:26px 0 10px}.hrow .pill{margin-left:auto}
@@ -586,6 +586,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.8.1',d:'21.12.2026',c:['Die drei Buttons Pipi, Pipi + Kaka und Futter sind wieder größer']},
  {v:'2.8',d:'21.12.2026',c:['Neues, moderneres Aussehen','Menüleiste unten: Heute, Verlauf, Team, Notizen, Mehr','„Heute“ zeigt Rudys Status, die drei Buttons und die Einträge von heute','Statuskarten nebeneinander mit „Alles gut“, „Bald wieder“ oder „Überfällig“','Einstellungen, Benachrichtigungen und Daten gesammelt unter „Mehr“','Fenster kommen jetzt von unten (zum Schließen daneben tippen)','Dunkler Modus überarbeitet']},
  {v:'2.7',d:'08.12.2026',c:['Mehrere Personen pro Eintrag, z. B. wenn die ganze Familie Gassi geht','Nach dem Tipp auf Pipi bzw. Futter: „+ Wer noch?“','Beim Nachtragen und Ändern mehrere Namen antippen oder „Familie“','In „Team Rudy“ zählt die Runde für jede beteiligte Person; die Gesamtzahl zählt sie einmal']},
  {v:'2.6',d:'07.12.2026',c:['„Gassi überfällig“ kommt nur noch zwischen 8 und 22 Uhr']},
