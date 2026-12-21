@@ -51,17 +51,18 @@ h2{font:600 19px/1.2 Fredoka,sans-serif;margin:0}
 .greet{font:600 22px/1.2 Fredoka,sans-serif;margin:2px 0 2px}
 .sub{color:var(--soft);font-size:14px;margin:0 0 14px}
 /* Statuskarten */
-.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.st{background:var(--card);border-radius:20px;padding:12px 12px 12px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
-.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--s,var(--line))}
-.st .l{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px}
-.st .ic{width:30px;height:30px;border-radius:10px;background:var(--c);display:grid;place-items:center;flex:none;color:#fff}
-.st .ic svg{width:18px;height:18px}
-.st .ago{font:600 18px/1.15 Fredoka,sans-serif}
-.st .meta{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st .lvl{font-size:11.5px;font-weight:800;color:var(--s);letter-spacing:.02em;text-transform:uppercase}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:var(--card);border-radius:14px;padding:7px 10px 9px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden}
+.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--s,var(--line))}
+.st .l{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px}
+.st .ic{width:20px;height:20px;border-radius:6px;background:var(--c);display:grid;place-items:center;flex:none;color:#fff}
+.st .ic svg{width:12px;height:12px}
+.st .l::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--s,var(--line));margin-left:auto;flex:none}
+.st .ago{font:600 14px/1.2 Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.st .meta{font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st .lvl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* große Buttons */
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 .big{border:0;border-radius:24px;min-height:168px;font:600 30px Fredoka,sans-serif;color:#fff;background:var(--c);cursor:pointer;
 display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;text-align:left;
 box-shadow:0 8px 20px -8px var(--c),inset 0 1px 0 rgba(255,255,255,.25);background-image:linear-gradient(160deg,rgba(255,255,255,.18),rgba(0,0,0,.06));transition:transform .1s}
@@ -199,7 +200,7 @@ border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-a
 .login{background:var(--card);border-radius:22px;padding:18px;margin-top:10px;display:grid;gap:10px;box-shadow:var(--sh)}
 .login input{width:100%}
 .login .ok{min-height:52px;border:0;border-radius:14px;font:700 17px Nunito,sans-serif;cursor:pointer}
-@media(max-width:370px){.status{grid-template-columns:1fr}.st{flex-direction:row;align-items:center;flex-wrap:wrap}.st .ago{margin-left:auto}}
+@media(max-width:370px){.st .ago{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -586,6 +587,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.8.2',d:'21.12.2026',c:['Statuskarten oben deutlich kleiner; der farbige Punkt und Strich zeigen grün, gelb oder rot']},
  {v:'2.8.1',d:'21.12.2026',c:['Die drei Buttons Pipi, Pipi + Kaka und Futter sind wieder größer']},
  {v:'2.8',d:'21.12.2026',c:['Neues, moderneres Aussehen','Menüleiste unten: Heute, Verlauf, Team, Notizen, Mehr','„Heute“ zeigt Rudys Status, die drei Buttons und die Einträge von heute','Statuskarten nebeneinander mit „Alles gut“, „Bald wieder“ oder „Überfällig“','Einstellungen, Benachrichtigungen und Daten gesammelt unter „Mehr“','Fenster kommen jetzt von unten (zum Schließen daneben tippen)','Dunkler Modus überarbeitet']},
  {v:'2.7',d:'08.12.2026',c:['Mehrere Personen pro Eintrag, z. B. wenn die ganze Familie Gassi geht','Nach dem Tipp auf Pipi bzw. Futter: „+ Wer noch?“','Beim Nachtragen und Ändern mehrere Namen antippen oder „Familie“','In „Team Rudy“ zählt die Runde für jede beteiligte Person; die Gesamtzahl zählt sie einmal']},
