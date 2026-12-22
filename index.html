@@ -26,10 +26,11 @@
 --navh:64px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+html{background:var(--bg);height:100%;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
 padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(var(--navh) + 32px + env(safe-area-inset-bottom))}
+#sc{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 28px}
 /* Kopfzeile */
 .top{position:sticky;top:0;z-index:4;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
 background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
@@ -139,7 +140,7 @@ textarea{width:100%;font:16px/1.4 Nunito,sans-serif;padding:12px;border:1px soli
 .note-i button{margin-left:auto;border:0;background:none;color:var(--soft);font:700 13px Nunito,sans-serif;min-height:36px;padding:0 8px;border-radius:99px;cursor:pointer}
 .note-i button.sure{background:var(--bad);color:#fff}
 /* Menüleiste unten */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+.nav{flex:none;position:relative;z-index:5;display:flex;justify-content:center;margin:0 calc(-1 * env(safe-area-inset-right)) 0 calc(-1 * env(safe-area-inset-left));
 background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(20px);backdrop-filter:saturate(1.6) blur(20px);
 border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .nav>div{display:flex;width:100%;max-width:560px}
@@ -205,7 +206,7 @@ border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-a
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="sc"><div class="wrap">
   <header class="top" id="top">
     <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
       <circle cx="32" cy="34" r="22" fill="#d9a46c"/>
@@ -308,15 +309,15 @@ border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-a
     <p class="ver"><button type="button" id="verBtn">Version <span id="verNo"></span> · Änderungen</button></p>
   </div>
 
-  <nav class="nav" aria-label="Bereiche"><div id="tabs">
+  </div>
+</div></div>
+<nav class="nav" id="nav" hidden aria-label="Bereiche"><div id="tabs">
     <button type="button" data-tab="today"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="9.5" r="2.2"/><circle cx="10" cy="5.6" r="2.2"/><circle cx="14" cy="5.6" r="2.2"/><circle cx="17.5" cy="9.5" r="2.2"/><path d="M12 10.5c-3 0-5.5 3.6-5.5 6.2 0 1.7 1.3 2.6 2.8 2.6 1.1 0 1.8-.6 2.7-.6s1.6.6 2.7.6c1.5 0 2.8-.9 2.8-2.6 0-2.6-2.5-6.2-5.5-6.2z"/></svg></span>Heute</button>
     <button type="button" data-tab="hist"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Verlauf</button>
     <button type="button" data-tab="stat"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16 14.4c2.3-.2 4 1.3 4.6 4.1"/></svg></span>Team</button>
     <button type="button" data-tab="notes"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10l4 4v11H5z"/><path d="M8.5 11.5h7M8.5 15h5"/></svg></span>Notizen</button>
     <button type="button" data-tab="more"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg></span>Mehr</button>
   </div></nav>
-  </div>
-</div>
 
 <div class="dlg" id="dVer"><div>
   <h3>Änderungen</h3>
@@ -443,10 +444,10 @@ function showTab(t){tab=TABS[t]?t:'today';for(const k in TABS)$(TABS[k][0]).hidd
  $('ttl').textContent=TABS[tab][1];
  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  try{sessionStorage.setItem('rudy_tab',tab)}catch(e){}
- render();window.scrollTo(0,0)}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab===tab){window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.tab)};
+ render();$('sc').scrollTo(0,0)}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab===tab){$('sc').scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.tab)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showTab(b.dataset.go)});
-addEventListener('scroll',()=>$('top').classList.toggle('sc',scrollY>4),{passive:true});
+$('sc').addEventListener('scroll',()=>$('top').classList.toggle('sc',$('sc').scrollTop>4),{passive:true});
 const fmtH=h=>{const m=Math.round(h*60);return Math.floor(m/60)+':'+pad(m%60)+' Std'};
 const num=v=>v.toLocaleString('de-DE',{maximumFractionDigits:1});
 function renderStats(){
@@ -587,6 +588,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.8.3',d:'22.12.2026',c:['Fehler behoben: Die Menüleiste bleibt beim Blättern auf dem iPhone jetzt fest unten']},
  {v:'2.8.2',d:'21.12.2026',c:['Statuskarten oben deutlich kleiner; der farbige Punkt und Strich zeigen grün, gelb oder rot']},
  {v:'2.8.1',d:'21.12.2026',c:['Die drei Buttons Pipi, Pipi + Kaka und Futter sind wieder größer']},
  {v:'2.8',d:'21.12.2026',c:['Neues, moderneres Aussehen','Menüleiste unten: Heute, Verlauf, Team, Notizen, Mehr','„Heute“ zeigt Rudys Status, die drei Buttons und die Einträge von heute','Statuskarten nebeneinander mit „Alles gut“, „Bald wieder“ oder „Überfällig“','Einstellungen, Benachrichtigungen und Daten gesammelt unter „Mehr“','Fenster kommen jetzt von unten (zum Schließen daneben tippen)','Dunkler Modus überarbeitet']},
@@ -711,8 +713,8 @@ if(!window.firebase||!CFG.firebase||!CFG.firebase.apiKey){
   $('lBtn').disabled=false};
  firebase.auth().onAuthStateChanged(u=>{
   unsubs.forEach(f=>f());unsubs=[];
-  if(!u){db=col=ncol=null;events=[];notes=[];loaded=false;$('vApp').hidden=true;$('whoBtn').hidden=true;$('vLogin').hidden=false;$('lPass').value='';return}
-  $('vLogin').hidden=true;$('vApp').hidden=false;$('whoBtn').hidden=false;
+  if(!u){db=col=ncol=null;events=[];notes=[];loaded=false;$('vApp').hidden=true;$('nav').hidden=true;$('whoBtn').hidden=true;$('vLogin').hidden=false;$('lPass').value='';return}
+  $('vLogin').hidden=true;$('vApp').hidden=false;$('nav').hidden=false;$('whoBtn').hidden=false;
   db=fs;col=db.collection('events');ncol=db.collection('notes');render();
   const timer=setTimeout(()=>{if(!loaded)$('note').textContent='Server nicht erreichbar – Anzeige evtl. nicht aktuell.'},10000);
   unsubs.push(col.orderBy('at','desc').limit(1000).onSnapshot({includeMetadataChanges:true},snap=>{
