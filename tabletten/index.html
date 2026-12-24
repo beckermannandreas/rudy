@@ -23,7 +23,7 @@
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 .wrap{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))}
 button{font:700 16px Nunito,sans-serif;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:0 16px;background:var(--card2)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.5}
 .ok{background:var(--acc);color:var(--onacc)}.sec{box-shadow:inset 0 0 0 1px var(--line)}.del{background:none;color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
 h1{font:600 26px/1.1 Fredoka,sans-serif;margin:0}h2{font:600 19px/1.2 Fredoka,sans-serif;margin:0 0 6px}h3{font:600 22px Fredoka,sans-serif;margin:0 0 10px}
@@ -32,7 +32,7 @@ header img{width:42px;height:42px;border-radius:12px}
 header .r{margin-left:auto;display:flex;gap:8px}
 #who,#gear{background:var(--card);box-shadow:var(--sh);border-radius:99px;min-height:44px}
 #gear{width:44px;padding:0;display:grid;place-items:center}#gear svg{width:22px}
-.note{font-size:13px;color:var(--soft);margin:0 0 10px}.h{font-size:14px;color:var(--soft);margin:4px 0}.msg{color:var(--bad);font-size:14px;margin:0;min-height:1.2em}
+.note{font-size:13px;color:var(--soft);margin:0 0 10px}.h{font-size:14px;color:var(--soft);margin:4px 0}.msg{color:var(--bad);font-size:14px;margin:6px 0 0;min-height:1.2em}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}
 .week button{padding:7px 0;min-height:66px;border-radius:16px;background:var(--card);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;color:var(--soft)}
 .week button[aria-pressed=true]{outline:2.5px solid var(--acc);color:var(--ink)}
@@ -48,9 +48,9 @@ header .r{margin-left:auto;display:flex;gap:8px}
 .card{background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--sh);margin-top:12px}
 .pr{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.pr span{color:var(--soft)}
 .push{display:flex;align-items:center;gap:12px;margin:0 0 14px}.push p{margin:0;flex:1;font-size:15px}
-input,select{font:16px Nunito,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);width:100%;min-height:46px}
+input,select,textarea{font:16px Nunito,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);width:100%;min-height:46px}
 label{font-weight:700;font-size:14px;display:block;margin:12px 0 4px}
-.row{display:grid;grid-template-columns:1fr 112px 46px;gap:8px;margin-bottom:8px}.row button{padding:0;font-size:22px;color:var(--soft)}
+.row{display:grid;grid-template-columns:1fr 112px 46px;gap:8px;margin-bottom:8px}.row textarea{grid-column:1/-1;resize:vertical;line-height:1.4}.row{padding-bottom:12px}.slot .pl{display:block;font:600 15px/1.35 Nunito,sans-serif;white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}.row button{padding:0;font-size:22px;color:var(--soft)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 form.card{display:grid;gap:10px}
 .dlg{position:fixed;inset:0;background:rgba(20,10,5,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}.dlg.on{display:flex}
@@ -80,13 +80,16 @@ form.card{display:grid;gap:10px}
 <div class="dlg" id="dWho" role="dialog" aria-modal="true" aria-label="Wer bist du?"><div><h3>Wer bist du?</h3><div class="names" id="names"></div>
  <label for="nn">Neue Person</label><input id="nn" maxlength="30" placeholder="Vorname"><p class="msg" id="nmsg"></p><div class="acts"><button class="ok" id="nadd" type="button">Anlegen</button><button class="sec" id="nx" type="button">Schließen</button></div></div></div>
 <div class="dlg" id="dSet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div><h3 id="setT"></h3>
- <label>Einnahmezeiten</label><div id="rows"></div><button class="sec" id="radd" type="button">+ Zeit</button>
+ <label>Einnahmeplan</label><p class="h">Sichtbar für alle mit dem Familien-Login. In der Push-Nachricht steht nur die Bezeichnung.</p><div id="rows"></div><button class="sec" id="radd" type="button">+ Zeit</button>
  <label for="rep">Wenn nicht abgehakt</label><select id="rep"><option value="0">Nicht nochmal erinnern</option><option value="15">Nach 15 und 30 Min. nochmal</option><option value="30">Nach 30 und 60 Min. nochmal</option><option value="60">Nach 1 und 2 Std. nochmal</option></select>
  <p class="msg" id="smsg" role="alert"></p><div class="acts"><button class="ok" id="ssave" type="button">Speichern</button><button class="sec" id="sx" type="button">Schließen</button></div>
  <hr><h2>Erinnerungen auf diesem Gerät</h2><p class="h" id="pushMsg"></p>
  <div class="acts"><button class="ok" id="pushOn" type="button">Einschalten</button><button class="sec" id="pushTest" type="button">Probe</button><button class="sec" id="pushOff" type="button">Ausschalten</button></div>
  <hr><div class="acts" style="margin-top:0"><button class="sec" id="out" type="button">Abmelden</button><button class="del" id="pdel" type="button">Person entfernen</button></div>
 </div></div>
+<div class="dlg" id="dTime" role="dialog" aria-modal="true" aria-label="Einnahmezeit ändern"><div><h3 id="tT"></h3>
+ <label for="tIn">Genommen um</label><input type="time" id="tIn"><p class="msg" id="tmsg" role="alert"></p>
+ <div class="acts"><button class="ok" id="tsave" type="button">Speichern</button><button class="sec" id="tx" type="button">Schließen</button><button class="del" id="tdel" type="button">Haken entfernen</button></div></div></div>
 <div class="toast" id="toast" role="status"><span></span><button type="button"></button></div>
 <script src="../firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -107,7 +110,7 @@ const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 let col=null,people=[],pLoaded=false,logs={},me=ls('tabl_me'),today=day(Date.now()),sel=today,unsubs=[],draft=[],msg=null,swReg=null,tt;
 const meP=()=>people.find(p=>p.id===me),sorted=p=>[...(p.slots||[])].sort((a,b)=>a.time.localeCompare(b.time));
 const taken=(pid,k)=>(logs[pid+'_'+k]||{}).taken||{};
-const open=i=>$(i).classList.add('on'),shut=i=>$(i).classList.remove('on');
+const open=i=>{$('toast').classList.remove('on');$(i).classList.add('on')},shut=i=>$(i).classList.remove('on');
 function toast(t,l,f){const b=$('toast');b.children[0].textContent=t;b.children[1].hidden=!l;b.children[1].textContent=l||'';b.children[1].onclick=()=>{b.classList.remove('on');f&&f()};b.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>b.classList.remove('on'),6000)}
 function fail(e){console.warn(e);$('note').textContent=e&&e.code==='permission-denied'?'Kein Zugriff: In Firebase fehlt die Freigabe für „tabletten“.':'Speichern hat nicht geklappt. Bitte App neu öffnen.';toast($('note').textContent)}
 
@@ -122,14 +125,23 @@ function render(){
   const T=taken(p.id,sel),now=hm(Date.now());
   for(const s of sorted(p)){const at=T[s.id],late=!at&&(sel<today||s.time<=now);
    const b=el('button','slot'+(at?' done':late?' late':''));b.type='button';b.setAttribute('aria-pressed',!!at);
-   const c=el('span','c');c.innerHTML=TICK;const m=el('span');m.append(el('b','',s.label||'Tabletten'),el('small','',at?(day(at)===sel?'Genommen um '+hm(at)+' Uhr':'Nachgetragen'):(late?'Noch offen, geplant ':'Geplant ')+s.time+' Uhr'));b.append(c,m);
-   b.onclick=()=>at?toast('Schon abgehakt.','Zurücksetzen',()=>tick(p,s,sel,false)):(tick(p,s,sel,true),toast(s.label+' abgehakt.','Rückgängig',()=>tick(p,s,sel===today?today:sel,false)));$('slots').append(b)}
+   const c=el('span','c');c.innerHTML=TICK;const m=el('span');m.append(el('b','',s.label||'Tabletten'),el('small','',at?(day(at)===sel?'Genommen um '+hm(at)+' Uhr · ändern':'Nachgetragen · Zeit eintragen'):(late?'Noch offen, geplant ':'Geplant ')+s.time+' Uhr'));if(s.plan)m.append(el('span','pl',s.plan));b.append(c,m);
+   b.onclick=()=>at?timeOpen(p,s,sel,at):(tick(p,s,sel,true),toast(s.label+' abgehakt.','Rückgängig',()=>tick(p,s,sel===today?today:sel,false)));$('slots').append(b)}
  }
  const O=people.filter(x=>x.id!==me&&(x.slots||[]).length),box=$('others');box.hidden=!p||!O.length;box.replaceChildren(el('h2','','Die anderen heute'));
  for(const x of O){const T=taken(x.id,today),c=x.slots.filter(s=>T[s.id]).length,r=el('div','pr');r.append(el('b','',x.name),el('span','',c===x.slots.length?'Alles genommen':c+' von '+x.slots.length+' genommen'));box.append(r)}
  pushUi();
 }
-function tick(p,s,k,on){col.doc('l_'+p.id+'_'+k).set({pid:p.id,date:k,n:p.slots.length,taken:{[s.id]:on?Date.now():firebase.firestore.FieldValue.delete()}},{merge:true}).catch(fail)}
+/* Einnahmezeit nachträglich ändern */
+function msAt(k,t){for(const o of['+01:00','+02:00']){const m=Date.parse(k+'T'+t+':00'+o);if(day(m)===k&&hm(m)===t)return m}return NaN}
+function timeOpen(p,s,k,at){$('tT').textContent=s.label+', '+(k===today?'heute':fmt(k,{weekday:'long',day:'numeric',month:'long'}));$('tIn').value=day(at)===k?hm(at):s.time;$('tmsg').textContent='';
+ $('tdel').onclick=()=>{tick(p,s,k,false);shut('dTime');toast('Haken entfernt.','Rückgängig',()=>tick(p,s,k,at))};
+ $('tsave').onclick=()=>{const m=msAt(k,$('tIn').value);if(!m){$('tmsg').textContent='Bitte eine gültige Uhrzeit wählen.';return}
+  if(m>Date.now()){$('tmsg').textContent='Die Uhrzeit liegt noch in der Zukunft.';return}
+  tick(p,s,k,m);shut('dTime');toast('Einnahmezeit geändert.')};
+ open('dTime')}
+$('tIn').oninput=()=>$('tmsg').textContent='';$('tx').onclick=()=>shut('dTime');
+function tick(p,s,k,on){col.doc('l_'+p.id+'_'+k).set({pid:p.id,date:k,n:p.slots.length,taken:{[s.id]:on?(on===true?Date.now():on):firebase.firestore.FieldValue.delete()}},{merge:true}).catch(fail)}
 
 /* Personen */
 function whoOpen(){$('names').replaceChildren(...people.map(p=>{const b=el('button','sec',p.name);b.type='button';b.onclick=()=>setMe(p.id);return b}));$('nn').value='';$('nmsg').textContent='';$('nx').hidden=!meP();open('dWho')}
@@ -141,11 +153,11 @@ $('nadd').onclick=()=>{const name=$('nn').value.trim();if(!name){$('nmsg').textC
 
 /* Einstellungen */
 function setOpen(){const p=meP();if(!p)return whoOpen();$('setT').textContent='Einstellungen für '+p.name;draft=sorted(p).map(s=>({...s}));$('rep').value=String(p.rep||0);$('smsg').textContent='';$('pdel').textContent='Person entfernen';rows();pushUi('');open('dSet')}
-function rows(){$('rows').replaceChildren(...draft.map((s,i)=>{const r=el('div','row'),a=el('input'),t=el('input'),x=el('button','','×');a.value=s.label;a.maxLength=30;a.setAttribute('aria-label','Bezeichnung');a.oninput=()=>s.label=a.value;t.type='time';t.value=s.time;t.setAttribute('aria-label','Uhrzeit');t.oninput=()=>s.time=t.value;x.type='button';x.setAttribute('aria-label',(s.label||'Zeit')+' löschen');x.onclick=()=>{draft.splice(i,1);rows()};r.append(a,t,x);return r}));$('radd').disabled=draft.length>=6}
+function rows(){$('rows').replaceChildren(...draft.map((s,i)=>{const r=el('div','row'),a=el('input'),t=el('input'),x=el('button','','×');a.value=s.label;a.maxLength=30;a.setAttribute('aria-label','Bezeichnung');a.oninput=()=>s.label=a.value;t.type='time';t.value=s.time;t.setAttribute('aria-label','Uhrzeit');t.oninput=()=>s.time=t.value;x.type='button';x.setAttribute('aria-label',(s.label||'Zeit')+' löschen');x.onclick=()=>{draft.splice(i,1);rows()};const q=el('textarea');q.rows=2;q.maxLength=400;q.value=s.plan||'';q.placeholder='Was wird genommen? Eine Zeile je Mittel, z. B. 1 × …, nach dem Essen';q.setAttribute('aria-label','Einnahmeplan '+(s.label||''));q.oninput=()=>s.plan=q.value;r.append(a,t,x,q);return r}));$('radd').disabled=draft.length>=6}
 $('gear').onclick=setOpen;$('sx').onclick=()=>shut('dSet');
 $('radd').onclick=()=>{const has=l=>draft.some(s=>s.label===l),z=[['Morgens','08:00'],['Mittags','13:00'],['Abends','20:00']].find(x=>!has(x[0]))||['Tabletten','12:00'];draft.push({id:uid(),label:z[0],time:z[1]});rows()};
 $('ssave').onclick=()=>{const p=meP();if(!draft.length||draft.some(s=>!/^\d\d:\d\d$/.test(s.time))){$('smsg').textContent=draft.length?'Bitte bei jeder Zeile eine Uhrzeit wählen.':'Mindestens eine Zeit wird gebraucht.';return}
- const slots=draft.map(s=>({id:s.id,label:s.label.trim()||'Tabletten',time:s.time})),rep=+$('rep').value;Object.assign(p,{slots,rep});col.doc('p_'+p.id).set({slots,rep},{merge:true}).catch(fail);shut('dSet');render();toast('Gespeichert.')};
+ const slots=draft.map(s=>({id:s.id,label:s.label.trim()||'Tabletten',time:s.time,plan:(s.plan||'').trim()})),rep=+$('rep').value;Object.assign(p,{slots,rep});col.doc('p_'+p.id).set({slots,rep},{merge:true}).catch(fail);shut('dSet');render();toast('Gespeichert.')};
 $('pdel').onclick=()=>{const p=meP();if($('pdel').textContent!=='Wirklich entfernen?'){$('pdel').textContent='Wirklich entfernen?';return}
  pushOff();col.doc('p_'+p.id).delete().catch(fail);people=people.filter(x=>x!==p);me=null;ls('tabl_me',null);shut('dSet');render();whoOpen()};
 $('out').onclick=async()=>{await pushOff();shut('dSet');firebase.auth().signOut()};
@@ -182,7 +194,7 @@ else{
   catch(x){const c=x&&x.code||'';$('lmsg').textContent=/password|credential|user-not-found|invalid-login/.test(c)?'E-Mail oder Passwort stimmt nicht.':/network/.test(c)?'Keine Verbindung.':'Anmeldung fehlgeschlagen ('+c+').'}
   $('lb').disabled=false};
  firebase.auth().onAuthStateChanged(u=>{unsubs.forEach(f=>f());unsubs=[];people=[];logs={};pLoaded=false;
-  $('login').hidden=!!u;$('app').hidden=$('hr').hidden=!u;if(!u){col=null;['dWho','dSet'].forEach(shut);return}
+  $('login').hidden=!!u;$('app').hidden=$('hr').hidden=!u;if(!u){col=null;['dWho','dSet','dTime'].forEach(shut);return}
   col=fs.collection('tabletten');
   unsubs.push(col.where('kind','==','person').onSnapshot({includeMetadataChanges:true},s=>{people=s.docs.map(d=>({id:d.id.slice(2),...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));
    $('note').textContent=s.metadata.fromCache?(navigator.onLine?'Verbinde …':'Offline – Haken werden nachgereicht'):'Synchron';render();
