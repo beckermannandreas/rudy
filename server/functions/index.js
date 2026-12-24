@@ -58,7 +58,7 @@ exports.futterPush = onDocumentCreated('events/{id}', async ev => {
   }
 });
 
-exports.gassiCheck = onSchedule({ schedule: 'every 15 minutes', timeZone: TZ }, async () => {
+async function gassi() {
   const now = Date.now(), h = berlinHour(now);
   if (h < 8 || h >= 22) return; // nur 8–22 Uhr
   const [evs, set, st] = await Promise.all([
@@ -75,11 +75,11 @@ exports.gassiCheck = onSchedule({ schedule: 'every 15 minutes', timeZone: TZ }, 
   if (st.exists && st.data().gassiFor === last.id) return; // für diese Runde schon erinnert
   await db.doc('settings/push').set({ gassiFor: last.id, gassiAt: now }, { merge: true });
   await send('gassi', 'Gassi überfällig', 'Letzte Runde vor ' + dur(gap) + ' (' + hhmm(Number(last.at)) + ' Uhr' + (last.who ? ', ' + last.who : '') + ')');
-});
+}
 
-// Tabletten-App (/tabletten/): alle 5 Minuten fällige, nicht abgehakte Zeiten an die Geräte der jeweiligen Person
-const { dueSlots, dayKey } = require('./tabletten');
-exports.tablettenCheck = onSchedule({ schedule: '*/5 * * * *', timeZone: TZ }, async () => {
+// Tabletten-App (/tabletten/): fällige, nicht abgehakte Zeiten an die Geräte der jeweiligen Person
+async function tabletten() {
+  const { dueSlots, dayKey } = require('./tabletten');
   const now = Date.now(), today = dayKey(now), T = db.collection('tabletten');
   const [devs, people, logs] = await Promise.all([
     T.where('kind', '==', 'dev').get(), T.where('kind', '==', 'person').get(), T.where('date', '==', today).get()
@@ -106,4 +106,13 @@ exports.tablettenCheck = onSchedule({ schedule: '*/5 * * * *', timeZone: TZ }, a
     });
     await Promise.all([...dead].map(r => r.delete()));
   }
+}
+
+// Gemeinsamer Zeitplan alle 5 Minuten. Rudy zuerst und wie bisher alle 15 Minuten;
+// ein Fehler bei den Tabletten wird nur protokolliert und stört Rudy nicht.
+exports.gassiCheck = onSchedule({ schedule: '*/5 * * * *', timeZone: TZ }, async () => {
+  let err = null;
+  if (new Date().getMinutes() % 15 < 5) { try { await gassi(); } catch (e) { err = e; } }
+  try { await tabletten(); } catch (e) { console.error('Tabletten-Prüfung fehlgeschlagen', e); }
+  if (err) throw err;
 });
