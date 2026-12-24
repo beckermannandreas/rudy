@@ -57,6 +57,14 @@ form.card{display:grid;gap:10px}
 .dlg>div{background:var(--card);border-radius:28px 28px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:min(560px,100%);max-height:92dvh;overflow:auto}
 .dlg hr{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
 .names{display:grid;gap:8px}.names button{font:600 20px Fredoka,sans-serif;min-height:58px}
+.tb{width:100%;border-collapse:collapse;font-size:14px;line-height:1.3}.tb th{font-size:11px;color:var(--soft);text-align:center;padding:4px 3px;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}.tb th:first-child,.tb td:first-child{text-align:left}
+.tb td{border-top:1px solid var(--line);padding:8px 2px;text-align:center;font-weight:700}.tb td small{display:block;font-weight:400;color:var(--soft)}.tb td:first-child{overflow-wrap:anywhere;padding-right:6px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.hd h2{margin:0;flex:1}
+.med{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:12px}.med label{margin:8px 0 2px;font-size:13px}.g2{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:end}.g2 button{padding:0;font-size:22px;color:var(--soft)}
+.gd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gd input{text-align:center;padding:10px 4px}.gd label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.un{border:2px solid var(--bad);background:light-dark(#fdeeea,#4a231b)}.imgbox{overflow:auto;max-height:38vh;border-radius:14px;border:1px solid var(--line);margin:10px 0;-webkit-overflow-scrolling:touch}.imgbox img{display:block;width:250%;max-width:none}
+.fbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:16px;margin:0;cursor:pointer}.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk input{width:24px;min-height:24px;flex:none;accent-color:var(--acc)}
+progress{width:100%;height:12px;accent-color:var(--acc)}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,200%);width:min(520px,calc(100% - 24px));background:light-dark(#2b1b12,#f6e9dc);color:light-dark(#fff,#2b1b12);border-radius:20px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:10px;transition:transform .25s,visibility .25s;visibility:hidden;z-index:12}
 .toast.on{transform:translate(-50%,0);visibility:visible}.toast span{flex:1}.toast button{background:rgba(127,127,127,.3)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -75,18 +83,27 @@ form.card{display:grid;gap:10px}
  <div class="card push" id="pushHint" hidden><p id="pushHintT"></p><button class="ok" id="pushQuick" type="button">Einschalten</button></div>
  <div class="week" id="week"></div>
  <h2 id="dayT"></h2><div id="slots"></div>
+ <section class="card" id="plan" hidden></section>
  <section class="card" id="others" hidden></section>
 </main></div>
 <div class="dlg" id="dWho" role="dialog" aria-modal="true" aria-label="Wer bist du?"><div><h3>Wer bist du?</h3><div class="names" id="names"></div>
  <label for="nn">Neue Person</label><input id="nn" maxlength="30" placeholder="Vorname"><p class="msg" id="nmsg"></p><div class="acts"><button class="ok" id="nadd" type="button">Anlegen</button><button class="sec" id="nx" type="button">Schließen</button></div></div></div>
 <div class="dlg" id="dSet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div><h3 id="setT"></h3>
- <label>Einnahmeplan</label><p class="h">Sichtbar für alle mit dem Familien-Login. In der Push-Nachricht steht nur die Bezeichnung.</p><div id="rows"></div><button class="sec" id="radd" type="button">+ Zeit</button>
+ <label>Einnahmezeiten</label><p class="h">In der Push-Nachricht steht nur die Bezeichnung. Mittel trägst du im Einnahmeplan ein.</p><div id="rows"></div><button class="sec" id="radd" type="button">+ Zeit</button>
  <label for="rep">Wenn nicht abgehakt</label><select id="rep"><option value="0">Nicht nochmal erinnern</option><option value="15">Nach 15 und 30 Min. nochmal</option><option value="30">Nach 30 und 60 Min. nochmal</option><option value="60">Nach 1 und 2 Std. nochmal</option></select>
  <p class="msg" id="smsg" role="alert"></p><div class="acts"><button class="ok" id="ssave" type="button">Speichern</button><button class="sec" id="sx" type="button">Schließen</button></div>
  <hr><h2>Erinnerungen auf diesem Gerät</h2><p class="h" id="pushMsg"></p>
  <div class="acts"><button class="ok" id="pushOn" type="button">Einschalten</button><button class="sec" id="pushTest" type="button">Probe</button><button class="sec" id="pushOff" type="button">Ausschalten</button></div>
  <hr><div class="acts" style="margin-top:0"><button class="sec" id="out" type="button">Abmelden</button><button class="del" id="pdel" type="button">Person entfernen</button></div>
 </div></div>
+<div class="dlg" id="dPlan" role="dialog" aria-modal="true" aria-label="Einnahmeplan"><div><h3 id="pT"></h3>
+ <div class="acts" style="margin:0 0 8px"><label class="fbtn" for="pFile">Plan fotografieren</label><input type="file" id="pFile" accept="image/*" hidden><button class="sec" id="pTxt" type="button">Text einfügen</button></div>
+ <p class="h" id="pInfo">Das Foto wird nur auf diesem Gerät gelesen und nicht gespeichert. Am besten Tabelle füllend, gerade von oben, bei gutem Licht.</p>
+ <div id="pTxtBox" hidden><textarea id="pTxtIn" rows="4" aria-label="Plan als Text" placeholder="Eine Zeile je Mittel, z. B. Name 5 mg 1-0-1-0 nach dem Essen"></textarea><div class="acts" style="margin:8px 0"><button class="ok" id="pTxtGo" type="button">Übernehmen</button></div></div>
+ <progress id="pBar" max="1" value="0" hidden></progress><p class="msg" id="pErr" role="alert"></p><div class="imgbox" id="pImg" hidden><img alt="Fotografierter Plan zum Vergleichen"></div><div id="pNote"></div>
+ <div id="pMeds"></div><button class="sec" id="pAdd" type="button">+ Medikament</button>
+ <label class="chk" id="pChk" hidden><input type="checkbox" id="pOk"><span>Ich habe jede Zeile mit dem Original verglichen, auch die nicht markierten.</span></label>
+ <p class="msg" id="pMsg" role="alert"></p><div class="acts"><button class="ok" id="pSave" type="button">Plan speichern</button><button class="sec" id="pX" type="button">Schließen</button></div></div></div>
 <div class="dlg" id="dTime" role="dialog" aria-modal="true" aria-label="Einnahmezeit ändern"><div><h3 id="tT"></h3>
  <label for="tIn">Genommen um</label><input type="time" id="tIn"><p class="msg" id="tmsg" role="alert"></p>
  <div class="acts"><button class="ok" id="tsave" type="button">Speichern</button><button class="sec" id="tx" type="button">Schließen</button><button class="del" id="tdel" type="button">Haken entfernen</button></div></div></div>
@@ -125,9 +142,10 @@ function render(){
   const T=taken(p.id,sel),now=hm(Date.now());
   for(const s of sorted(p)){const at=T[s.id],late=!at&&(sel<today||s.time<=now);
    const b=el('button','slot'+(at?' done':late?' late':''));b.type='button';b.setAttribute('aria-pressed',!!at);
-   const c=el('span','c');c.innerHTML=TICK;const m=el('span');m.append(el('b','',s.label||'Tabletten'),el('small','',at?(day(at)===sel?'Genommen um '+hm(at)+' Uhr · ändern':'Nachgetragen · Zeit eintragen'):(late?'Noch offen, geplant ':'Geplant ')+s.time+' Uhr'));if(s.plan)m.append(el('span','pl',s.plan));b.append(c,m);
+   const c=el('span','c');c.innerHTML=TICK;const m=el('span');m.append(el('b','',s.label||'Tabletten'),el('small','',at?(day(at)===sel?'Genommen um '+hm(at)+' Uhr · ändern':'Nachgetragen · Zeit eintragen'):(late?'Noch offen, geplant ':'Geplant ')+s.time+' Uhr'));const ml=medLines(p,s);if(ml)m.append(el('span','pl',ml));if(s.plan)m.append(el('span','pl',s.plan));b.append(c,m);
    b.onclick=()=>at?timeOpen(p,s,sel,at):(tick(p,s,sel,true),toast(s.label+' abgehakt.','Rückgängig',()=>tick(p,s,sel===today?today:sel,false)));$('slots').append(b)}
  }
+ planCard(p);
  const O=people.filter(x=>x.id!==me&&(x.slots||[]).length),box=$('others');box.hidden=!p||!O.length;box.replaceChildren(el('h2','','Die anderen heute'));
  for(const x of O){const T=taken(x.id,today),c=x.slots.filter(s=>T[s.id]).length,r=el('div','pr');r.append(el('b','',x.name),el('span','',c===x.slots.length?'Alles genommen':c+' von '+x.slots.length+' genommen'));box.append(r)}
  pushUi();
@@ -153,7 +171,7 @@ $('nadd').onclick=()=>{const name=$('nn').value.trim();if(!name){$('nmsg').textC
 
 /* Einstellungen */
 function setOpen(){const p=meP();if(!p)return whoOpen();$('setT').textContent='Einstellungen für '+p.name;draft=sorted(p).map(s=>({...s}));$('rep').value=String(p.rep||0);$('smsg').textContent='';$('pdel').textContent='Person entfernen';rows();pushUi('');open('dSet')}
-function rows(){$('rows').replaceChildren(...draft.map((s,i)=>{const r=el('div','row'),a=el('input'),t=el('input'),x=el('button','','×');a.value=s.label;a.maxLength=30;a.setAttribute('aria-label','Bezeichnung');a.oninput=()=>s.label=a.value;t.type='time';t.value=s.time;t.setAttribute('aria-label','Uhrzeit');t.oninput=()=>s.time=t.value;x.type='button';x.setAttribute('aria-label',(s.label||'Zeit')+' löschen');x.onclick=()=>{draft.splice(i,1);rows()};const q=el('textarea');q.rows=2;q.maxLength=400;q.value=s.plan||'';q.placeholder='Was wird genommen? Eine Zeile je Mittel, z. B. 1 × …, nach dem Essen';q.setAttribute('aria-label','Einnahmeplan '+(s.label||''));q.oninput=()=>s.plan=q.value;r.append(a,t,x,q);return r}));$('radd').disabled=draft.length>=6}
+function rows(){$('rows').replaceChildren(...draft.map((s,i)=>{const r=el('div','row'),a=el('input'),t=el('input'),x=el('button','','×');a.value=s.label;a.maxLength=30;a.setAttribute('aria-label','Bezeichnung');a.oninput=()=>s.label=a.value;t.type='time';t.value=s.time;t.setAttribute('aria-label','Uhrzeit');t.oninput=()=>s.time=t.value;x.type='button';x.setAttribute('aria-label',(s.label||'Zeit')+' löschen');x.onclick=()=>{const u=(meP().meds||[]).filter(m=>m.dose&&m.dose[s.id]).length;if(u){$('smsg').textContent='Für „'+s.label+'“ '+(u===1?'ist noch 1 Mittel':'sind noch '+u+' Mittel')+' im Einnahmeplan. Bitte zuerst dort ändern.';return}draft.splice(i,1);rows()};const q=el('textarea');q.rows=1;q.maxLength=400;q.value=s.plan||'';q.placeholder='Notiz (optional)';q.setAttribute('aria-label','Notiz '+(s.label||''));q.oninput=()=>s.plan=q.value;r.append(a,t,x,q);return r}));$('radd').disabled=draft.length>=6}
 $('gear').onclick=setOpen;$('sx').onclick=()=>shut('dSet');
 $('radd').onclick=()=>{const has=l=>draft.some(s=>s.label===l),z=[['Morgens','08:00'],['Mittags','13:00'],['Abends','20:00']].find(x=>!has(x[0]))||['Tabletten','12:00'];draft.push({id:uid(),label:z[0],time:z[1]});rows()};
 $('ssave').onclick=()=>{const p=meP();if(!draft.length||draft.some(s=>!/^\d\d:\d\d$/.test(s.time))){$('smsg').textContent=draft.length?'Bitte bei jeder Zeile eine Uhrzeit wählen.':'Mindestens eine Zeit wird gebraucht.';return}
@@ -185,6 +203,10 @@ async function pushRefresh(){if(!isOn())return;try{const t=await token(),old=ls(
 $('pushOn').onclick=$('pushQuick').onclick=pushOn;$('pushOff').onclick=pushOff;
 $('pushTest').onclick=()=>swReg&&swReg.showNotification('Zeit für deine Tabletten',{body:'Probe',icon:'icon-192.png',tag:'tabl-test'}).then(()=>pushUi('Probe angezeigt. Sie prüft nur die Anzeige auf diesem Gerät.')).catch(()=>pushUi('Probe ging nicht.'));
 
+</script>
+<script src="plan.js"></script>
+<script>
+'use strict';
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(e=>console.warn(e));
 if(!window.firebase||!CFG.firebase){$('app').hidden=false;$('note').textContent='Keine Verbindung. Bitte Internet prüfen und neu öffnen.'}
 else{
@@ -194,7 +216,7 @@ else{
   catch(x){const c=x&&x.code||'';$('lmsg').textContent=/password|credential|user-not-found|invalid-login/.test(c)?'E-Mail oder Passwort stimmt nicht.':/network/.test(c)?'Keine Verbindung.':'Anmeldung fehlgeschlagen ('+c+').'}
   $('lb').disabled=false};
  firebase.auth().onAuthStateChanged(u=>{unsubs.forEach(f=>f());unsubs=[];people=[];logs={};pLoaded=false;
-  $('login').hidden=!!u;$('app').hidden=$('hr').hidden=!u;if(!u){col=null;['dWho','dSet','dTime'].forEach(shut);return}
+  $('login').hidden=!!u;$('app').hidden=$('hr').hidden=!u;if(!u){col=null;['dWho','dSet','dTime','dPlan'].forEach(shut);return}
   col=fs.collection('tabletten');
   unsubs.push(col.where('kind','==','person').onSnapshot({includeMetadataChanges:true},s=>{people=s.docs.map(d=>({id:d.id.slice(2),...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));
    $('note').textContent=s.metadata.fromCache?(navigator.onLine?'Verbinde …':'Offline – Haken werden nachgereicht'):'Synchron';render();

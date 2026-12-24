@@ -1,6 +1,6 @@
 // Service Worker der Tabletten-App (unabhängig von Rudy): Push anzeigen, Start ohne Netz
-const C = 'tabl-1.1.0';
-const SHELL = ['./', './manifest.webmanifest', './icon-180.png', './icon-192.png', '../firebase-config.js'];
+const C = 'tabl-1.2.0';
+const SHELL = ['./', './plan.js', './scan.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', '../firebase-config.js'];
 self.addEventListener('push', e => {
   let d = {};
   try { d = (e.data && e.data.json().data) || {}; } catch (err) { /* trotzdem anzeigen */ }
