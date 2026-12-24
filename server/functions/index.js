@@ -76,3 +76,34 @@ exports.gassiCheck = onSchedule({ schedule: 'every 15 minutes', timeZone: TZ }, 
   await db.doc('settings/push').set({ gassiFor: last.id, gassiAt: now }, { merge: true });
   await send('gassi', 'Gassi überfällig', 'Letzte Runde vor ' + dur(gap) + ' (' + hhmm(Number(last.at)) + ' Uhr' + (last.who ? ', ' + last.who : '') + ')');
 });
+
+// Tabletten-App (/tabletten/): alle 5 Minuten fällige, nicht abgehakte Zeiten an die Geräte der jeweiligen Person
+const { dueSlots, dayKey } = require('./tabletten');
+exports.tablettenCheck = onSchedule({ schedule: '*/5 * * * *', timeZone: TZ }, async () => {
+  const now = Date.now(), today = dayKey(now), T = db.collection('tabletten');
+  const [devs, people, logs] = await Promise.all([
+    T.where('kind', '==', 'dev').get(), T.where('kind', '==', 'person').get(), T.where('date', '==', today).get()
+  ]);
+  const log = Object.fromEntries(logs.docs.map(d => [d.id, d.data()]));
+  for (const doc of people.docs) {
+    const pid = doc.id.slice(2), person = doc.data(), id = 'l_' + pid + '_' + today;
+    const mine = devs.docs.filter(d => d.data().pid === pid && d.data().token);
+    const due = mine.length ? dueSlots(person, log[id], now) : [];
+    if (!due.length) continue;
+    const sent = Object.fromEntries(due.map(s => [s.id, { n: s.n, time: s.time }]));
+    await T.doc(id).set({ pid, date: today, sent }, { merge: true }); // erst merken, dann senden: nie doppelt
+    const msgs = due.flatMap(s => mine.map(d => ({ ref: d.ref, m: {
+      token: d.data().token,
+      webpush: { headers: { Urgency: 'high', TTL: '3600' }, data: {
+        title: s.n > 1 ? 'Noch nicht abgehakt' : 'Zeit für deine Tabletten', body: s.label + ' · ' + s.time + ' Uhr', tag: 'tabl-' + s.id } }
+    } })));
+    const res = await getMessaging().sendEach(msgs.map(x => x.m));
+    const dead = new Set();
+    res.responses.forEach((r, i) => {
+      const c = r.error && r.error.code;
+      if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token') dead.add(msgs[i].ref);
+      else if (c) console.warn('Tabletten-Push fehlgeschlagen', c);
+    });
+    await Promise.all([...dead].map(r => r.delete()));
+  }
+});
