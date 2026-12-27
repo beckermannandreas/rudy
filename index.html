@@ -52,15 +52,14 @@ h2{font:600 19px/1.2 Fredoka,sans-serif;margin:0}
 .greet{font:600 22px/1.2 Fredoka,sans-serif;margin:2px 0 2px}
 .sub{color:var(--soft);font-size:14px;margin:0 0 14px}
 /* Statuskarten */
-.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.st{background:var(--card);border-radius:14px;padding:7px 10px 9px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:1px;position:relative;overflow:hidden}
-.st::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--s,var(--line))}
-.st .l{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px}
-.st .ic{width:20px;height:20px;border-radius:6px;background:var(--c);display:grid;place-items:center;flex:none;color:#fff}
-.st .ic svg{width:12px;height:12px}
-.st .l::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--s,var(--line));margin-left:auto;flex:none}
-.st .ago{font:600 14px/1.2 Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-.st .meta{font-size:11px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:grid;gap:8px}
+.st{background:var(--card);border-radius:16px;padding:8px 14px 8px 12px;box-shadow:var(--sh);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"l ago" "l meta";align-items:center;gap:0 12px;position:relative;overflow:hidden}
+.st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--s,var(--line))}
+.st .l{grid-area:l;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding-left:4px;min-width:6.4em}
+.st .ic{width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center;flex:none;color:#fff}
+.st .ic svg{width:17px;height:17px}
+.st .ago{grid-area:ago;font:600 26px/1.1 Fredoka,sans-serif;white-space:nowrap;text-align:right;color:var(--s,var(--ink))}
+.st .meta{grid-area:meta;font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .st .lvl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* große Buttons */
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
@@ -201,7 +200,7 @@ border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-a
 .login{background:var(--card);border-radius:22px;padding:18px;margin-top:10px;display:grid;gap:10px;box-shadow:var(--sh)}
 .login input{width:100%}
 .login .ok{min-height:52px;border:0;border-radius:14px;font:700 17px Nunito,sans-serif;cursor:pointer}
-@media(max-width:370px){.st .ago{font-size:13px}}
+@media(max-width:370px){.st .ago{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -588,6 +587,7 @@ $('notes').onclick=e=>{const b=e.target.closest('button[data-nid]');if(!b||!ncol
 
 /* version + changelog (newest first) */
 const VERSIONS=[
+ {v:'2.8.4',d:'27.12.2026',c:['Die Zeit seit Pipi, Kaka und Futter steht wieder groß da, wie früher','Statuskarten wieder untereinander; Farbe von Zeit und Rand zeigt grün, gelb oder rot']},
  {v:'2.8.3',d:'22.12.2026',c:['Fehler behoben: Die Menüleiste bleibt beim Blättern auf dem iPhone jetzt fest unten']},
  {v:'2.8.2',d:'21.12.2026',c:['Statuskarten oben deutlich kleiner; der farbige Punkt und Strich zeigen grün, gelb oder rot']},
  {v:'2.8.1',d:'21.12.2026',c:['Die drei Buttons Pipi, Pipi + Kaka und Futter sind wieder größer']},
